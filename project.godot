@@ -15,6 +15,10 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Turno Nocturno - El ultimo cuatrimestre"
+config/description="Terror y sigilo en una universidad mexicana. Proyecto de Software 10, UT Santa Catarina."
+config/version="1.0.0"
+config/icon="res://assets/sprites/ui/icono.png"
+boot_splash/bg_color=Color(0.012, 0.022, 0.035, 1)
 run/main_scene="res://scenes/escuela.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -22,6 +26,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 Controles="*res://src/core/controles.gd"
 AudioManager="*res://src/audio/audio_manager.gd"
+Monitor="*res://devops/monitoreo/monitor.gd"
 
 [display]
 

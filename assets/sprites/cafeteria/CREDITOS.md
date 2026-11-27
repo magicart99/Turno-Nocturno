@@ -1,11 +1,5 @@
-# Imágenes de productos
+# Productos de la cafetería
 
-Descargadas el 15 de octubre de 2026 para los iconos de la cafetería. Se conservan sus imágenes originales; Godot las escala al mostrarlas. Las marcas y fotografías pertenecen a sus respectivos titulares.
+Los íconos de `pixel/` (papas, churritos, agua, chocolate, Sabritas, Coca-Cola, Marías y estante) son pixel art original del equipo, dibujado en Aseprite (archivos `.aseprite` incluidos).
 
-- Sabritas Original y Adobadas: [catálogo de Sabritas](https://www.sabritas.com.mx/sabritas).
-  - Original: https://www.sabritas.com.mx/storage/images/products/ZiSZLkN6y2FvNYDxrBuf7vShsE4A1vLpucaEZLg7.png
-  - Adobadas: https://www.sabritas.com.mx/storage/images/products/EaQrrIIkNlH8bUqDcBTUCwe9UDJnQfqaTtvqxtcD.png
-- Coca-Cola: [Distribuidora Cholula](https://www.distribuidoracholula.com/products/refresco-coca-cola-355-ml).
-- Marías Gamesa: [Unimarket](https://unimarket.ca/products/gamesa-marias).
-
-El precio de $1 y los efectos en cordura, resistencia y sigilo son reglas ficticias del juego.
+Las fotografías de producto que se usaron como referencia en la v10 se retiraron del repositorio en la v18: no se distribuyen imágenes de terceros. Los nombres comerciales se conservan solo como referencia cultural del GDD (sección 6.3); las marcas pertenecen a sus titulares. El precio de $1 y los efectos en cordura, resistencia y sigilo son reglas ficticias del juego.

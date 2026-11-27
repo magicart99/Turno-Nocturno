@@ -9,6 +9,9 @@ var ruta_opciones: String = "res://partidas/opciones.cfg"
 var atuendo: int = 0
 var desbloqueados: Array = [0]
 
+## Mejor puntaje histórico del jugador (se guarda con las opciones).
+var mejor_puntaje: int = 0
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("standalone") and not OS.has_feature("editor"):
@@ -21,6 +24,7 @@ func _ready() -> void:
 			volumen = clampf(float(sonido), 0.0, 1.0)
 		if vibrar is bool:
 			vibracion = vibrar
+		mejor_puntaje = maxi(0, int(opciones.get_value("recompensas", "mejor_puntaje", 0)))
 		var guardados: Variant = opciones.get_value("recompensas", "desbloqueados", [0])
 		if guardados is Array:
 			desbloqueados = [0]
@@ -118,7 +122,16 @@ func guardar_opciones() -> bool:
 	opciones.set_value("mando", "vibracion", vibracion)
 	opciones.set_value("recompensas", "desbloqueados", desbloqueados)
 	opciones.set_value("recompensas", "atuendo", atuendo)
+	opciones.set_value("recompensas", "mejor_puntaje", mejor_puntaje)
 	return opciones.save(ruta_opciones) == OK
+
+## Devuelve true si el puntaje supera el récord anterior.
+func registrar_puntaje(puntos: int) -> bool:
+	if puntos <= mejor_puntaje:
+		return false
+	mejor_puntaje = puntos
+	guardar_opciones()
+	return true
 
 func desbloquear(indice: int) -> bool:
 	# Devuelve true solo la primera vez, para anunciar la recompensa.

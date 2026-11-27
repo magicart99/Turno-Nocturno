@@ -1,0 +1,26 @@
+OK Caja principal instalada en Entrada
+OK Inicio: una sola zona alimentada
+OK Efecto original importado: jadeo
+OK Efecto original importado: chispa
+OK Efecto original importado: rele
+OK Efecto original importado: susurro
+OK Efecto original importado: metal
+OK Tablero pausa el movimiento y abre la interfaz de cables
+OK Conexión errónea resta tiempo sin conectar
+OK Error conserva alimentación anterior
+OK Pausa congela reloj de reparación
+OK A / Cruz selecciona un terminal desde el foco GUI
+OK Enter conecta el cable correcto desde el foco GUI
+OK Resolver cuatro cables alimenta Cómputo y apaga Entrada
+OK Cambiar a Rectoría apaga Cómputo
+OK Cancelar no altera el circuito activo
+OK Agotar el reloj aborta la reparación y permite reintentar
+OK 20 segundos agachado agotan reserva y obligan a levantarse
+OK El jadeo por agotamiento atrae al Archivero
+OK Agotamiento exige descanso antes de recuperar
+OK Recuperar 35% permite volver a agacharse
+OK Guarda reserva de sigilo y salida eléctrica
+OK Guardado conserva reserva y circuito
+OK Cargar no recarga sigilo ni enciende múltiples circuitos
+OK Partida antigua con varios circuitos migra a una sola salida
+RESULTADO: 0 fallos

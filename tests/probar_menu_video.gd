@@ -39,6 +39,8 @@ func ejecutar() -> void:
 	comprobar(ui.fondo.video.is_playing() and ui.fondo.musica.playing, "Reintento recupera fondo y música")
 	await captura("reintento")
 	ui.mostrar("inicio")
-	comprobar(ui.columna.get_child_count() == 6, "Menú principal conserva sus cuatro opciones")
+	# v18: título, lema y cinco opciones (se agregó «Créditos»); el récord solo aparece tras ganar.
+	var botones_menu: int = ui.columna.get_children().filter(func(n): return n is Button).size()
+	comprobar(botones_menu == 5, "Menú principal con sus cinco opciones (incluye Créditos)")
 	print("RESULTADO: %d fallos" % fallos)
 	quit(fallos)

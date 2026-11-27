@@ -1,0 +1,77 @@
+OK Audio importado: paso · 0.91 s
+OK Audio importado: puerta · 0.83 s
+OK Audio importado: ambiente · 134.72 s
+OK Audio importado: paso_exterior · 0.24 s
+OK Audio importado: paso_archivero · 0.60 s
+OK Audio importado: grito · 2.60 s
+OK Audio importado: alarma · 2.80 s
+OK Inicio con foco de menú antes de jugar
+OK Botón inicial enfocado sin ratón
+OK Conserva 9 aulas y 2 baños del principal
+OK Interacción seleccionable en principal: radio
+OK Interacción seleccionable en principal: pala
+OK Interacción seleccionable en principal: computo
+OK Interacción seleccionable en principal: bitacora
+OK Interacción seleccionable en principal: tablero_principal
+OK Interacción seleccionable en principal: cargador
+OK Interacción seleccionable en principal: moneda_principal_0
+OK Interacción seleccionable en principal: moneda_principal_1
+OK Interacción seleccionable en principal: moneda_principal_2
+OK Mando de cualquier ID: interactuar
+OK Mando de cualquier ID: linterna
+OK Mando de cualquier ID: correr
+OK Mando de cualquier ID: pausa
+OK Mando de cualquier ID: distraer
+OK Mando de cualquier ID: mapa
+OK Mando de cualquier ID: ui_accept
+OK Mando de cualquier ID: ui_cancel
+OK Mando de cualquier ID: ui_up
+OK Mando de cualquier ID: ui_down
+OK Botón X/Cuadrado reconocido en dispositivo 0
+OK Botón X/Cuadrado reconocido en dispositivo 3
+OK Inicio no pierde pulsación durante preparación
+OK Linterna nace en torso/mano, no pies
+OK No permite salir sin obligaciones
+OK Puzle completo desbloquea bitácora
+OK Bitácora abre el nivel 2
+OK No se puede entrar a servicios antes de autorización
+OK Colisiones del interior se desactivan al salir
+OK Prefecta exige revisiones y memorias
+OK Nivel 3 desbloquea físicamente su puerta
+OK Reporte exige llave y revisiones
+OK Nivel 4 abre estacionamiento
+OK Pluma cerrada hasta entregar reporte
+OK Ruta física a revision_luz
+OK Interacción seleccionable en campus: revision_luz
+OK Ruta física a revision_agua
+OK Interacción seleccionable en campus: revision_agua
+OK Ruta física a prefecta
+OK Interacción seleccionable en campus: prefecta
+OK Ruta física a acceso_segundo
+OK Interacción seleccionable en campus: acceso_segundo
+OK Ruta física a revision_cafe
+OK Interacción seleccionable en campus: revision_cafe
+OK Ruta física a tienda
+OK Interacción seleccionable en campus: tienda
+OK Ruta física a reporte
+OK Interacción seleccionable en campus: reporte
+OK Ruta física a revision_banos
+OK Interacción seleccionable en campus: revision_banos
+OK Ruta física a talleres
+OK Interacción seleccionable en campus: talleres
+OK Ruta física a luz_servicios
+OK Interacción seleccionable en campus: luz_servicios
+OK Ruta física a acceso_parking
+OK Interacción seleccionable en campus: acceso_parking
+OK Ruta física a guardia
+OK Interacción seleccionable en campus: guardia
+OK Ruta física a luz_parking
+OK Interacción seleccionable en campus: luz_parking
+OK Moneda persistente no se duplica
+OK Compra aplica coste y recuperación
+OK Guarda posición exterior, etapa y batería
+OK Guardado incluye avance de campaña
+OK Carga restaura exterior y desbloqueos
+OK Don Chuy recibe reporte y abre salida
+OK Cruzar salida termina campaña
+RESULTADO: 0 fallos

@@ -49,7 +49,8 @@ func _ready() -> void:
 	tema.default_font = preload("res://assets/fuentes/Barlow-Regular.ttf")
 	raiz.theme = tema
 	add_child(raiz)
-	hud = etiqueta(raiz, Vector2(34, 24), 19, Color("ced9d9"))
+	hud = etiqueta(raiz, Vector2(34, 22), 21, Color("ced9d9"))
+	hud.add_theme_font_override("font", preload("res://assets/fuentes/Rajdhani-SemiBold.ttf"))
 	barras = etiqueta(raiz, Vector2(34, 124), 16, Color("9aadae"))
 	sigilo_barra=ProgressBar.new()
 	sigilo_barra.position=Vector2(34,181);sigilo_barra.size=Vector2(250,9)
@@ -217,7 +218,7 @@ func animar_menu() -> void:
 func etiqueta(padre: Node, posicion: Vector2, tamano: int, color: Color) -> Label:
 	var texto := Label.new()
 	texto.position = posicion
-	texto.add_theme_font_override("font", preload("res://assets/fuentes/Rajdhani-SemiBold.ttf") if tamano >= 26 else preload("res://assets/fuentes/Barlow-Regular.ttf"))
+	texto.add_theme_font_override("font", preload("res://assets/fuentes/SpecialElite-Regular.ttf") if tamano >= 26 else preload("res://assets/fuentes/Barlow-Regular.ttf"))
 	texto.add_theme_color_override("font_outline_color", Color(0.01,0.02,0.025,.95))
 	texto.add_theme_constant_override("outline_size", 4)
 	texto.add_theme_font_size_override("font_size", tamano)
@@ -228,6 +229,9 @@ func etiqueta(padre: Node, posicion: Vector2, tamano: int, color: Color) -> Labe
 func texto_menu(texto: String, tamano: int, color: Color = Color("d6e0dd")) -> Label:
 	var label := Label.new()
 	label.text = texto
+	# Títulos con tipografía de máquina de escribir (expedientes); el resto, Barlow legible.
+	if tamano >= 28:
+		label.add_theme_font_override("font", preload("res://assets/fuentes/SpecialElite-Regular.ttf"))
 	label.add_theme_font_size_override("font_size", tamano)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -294,10 +298,14 @@ func mostrar(tipo: String) -> void:
 			primero = boton("Iniciar juego", escuela.iniciar)
 			boton("Cargar partida", escuela.cargar, not escuela.Guardado.leer().is_empty())
 			boton("Controles y opciones", func(): mostrar("opciones"))
+			boton("Créditos", func(): ver_creditos())
 			boton("Salir", escuela.salir)
+			if Controles.mejor_puntaje > 0:
+				texto_menu("Mejor turno: %d puntos · calificación %.1f" % [Controles.mejor_puntaje, escuela.Puntaje.calificacion(Controles.mejor_puntaje)], 16, Color("9bb0b6"))
 		"pausa":
 			titulo_menu = texto_menu("TURNO EN PAUSA", 42)
 			texto_menu("El pasillo espera. Respira.", 19)
+			texto_menu("NIVEL %d   ·   INTENTO %d   ·   PUNTAJE ACTUAL %d" % [escuela.campana.etapa, escuela.intentos + 1, escuela.Puntaje.total(escuela)], 16, Color("f4cb72"))
 			primero = boton("Continuar", escuela.continuar)
 			boton("Guardar partida", func(): escuela.guardar_manual())
 			boton("Volver al último punto seguro", escuela.cargar, not escuela.Guardado.leer().is_empty())
@@ -311,13 +319,24 @@ func mostrar(tipo: String) -> void:
 			else:
 				texto_menu("EXPEDIENTE\nCERRADO", 53, Color("d5826c"))
 				texto_menu("ESTADO: ARCHIVADO\nEl silencio era tu única defensa.", 19)
+			texto_menu("Intentos fallidos en este turno: %d" % escuela.intentos, 16, Color("f4cb72"))
 			primero = boton("Reintentar desde el guardado", escuela.cargar, not escuela.Guardado.leer().is_empty())
 			boton("Nuevo intento", func(): escuela.reiniciar("nuevo"))
 			boton("Menú principal", func(): escuela.reiniciar("inicio"))
 		"victoria":
+			texto_menu("FINAL B · LIBERACIÓN" if escuela.campana.final_liberado else "FINAL A · CIERRE DE TURNO", 18, Color("d6a35a"))
 			texto_menu("LOS ECOS\nSON LIBRES" if escuela.campana.final_liberado else "TURNO\nCERRADO", 48, Color("a9c6b5"))
-			texto_menu("Don Chuy levanta la pluma. Amanece.\nLos nombres vuelven a la lista; los Ecos salen contigo.\nEsta vez nadie se queda atrás." if escuela.campana.final_liberado else "Don Chuy registra tu salida. Amanece.\nLalo cruza la pluma, agotado pero libre.\nEl próximo cuatrimestre… ¿será diferente?", 19)
+			var filas: Array = escuela.Puntaje.desglose(escuela, true)
+			var resumen := ""
+			for fila in filas:
+				resumen += "%s   %+d\n" % [fila[0], int(fila[1])]
+			texto_menu(resumen.strip_edges(), 15, Color("b9c6c4"))
+			var puntos: int = escuela.puntaje_final if escuela.puntaje_final > 0 else escuela.Puntaje.total(escuela, true)
+			texto_menu("PUNTAJE %d   ·   CALIFICACIÓN %.1f%s" % [puntos, escuela.Puntaje.calificacion(puntos), "   ·   ¡NUEVO RÉCORD!" if escuela.record_nuevo else ""], 22, Color("f4cb72"))
+			if not escuela.campana.final_liberado:
+				texto_menu("Final B: lleva el Sello Roto, la USB del patio y 50 de cordura a Don Chuy.", 15, Color("8fb7c4"))
 			primero = boton("Jugar de nuevo", func(): escuela.reiniciar("nuevo"))
+			boton("Ver créditos", func(): ver_creditos())
 			boton("Menú principal", func(): escuela.reiniciar("inicio"))
 		"confirmar_salida":
 			texto_menu("TURNO SIN GUARDAR", 38)
@@ -370,6 +389,14 @@ func mostrar(tipo: String) -> void:
 			t.tween_interval(0.06 * orden)
 			t.tween_property(hijo, "modulate:a", 1.0, 0.3)
 			orden += 1
+
+func ver_creditos() -> void:
+	var foco := get_viewport().gui_get_focus_owner()
+	if foco: foco.release_focus()
+	var creditos := preload("res://src/ui/creditos.gd").new()
+	escuela.add_child(creditos)
+	await creditos.terminado
+	mostrar(menu_actual if menu_actual != "" else "inicio")
 
 func jugar() -> void:
 	if is_instance_valid(plano_grande):

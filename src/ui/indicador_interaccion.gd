@@ -47,4 +47,10 @@ func _draw() -> void:
 	draw_string(fuente_tecla, Vector2(-30, 6), tecla, HORIZONTAL_ALIGNMENT_CENTER, 60, 15 if tecla.length() <= 1 else 11, Color(1, 0.93, 0.78, a))
 	var titulo: Variant = objetivo.get("titulo")
 	if titulo != null:
-		draw_string(fuente_texto, Vector2(-120, r + 22), str(titulo), HORIZONTAL_ALIGNMENT_CENTER, 240, 13, Color(0.87, 0.91, 0.89, 0.85 * a))
+		# Etiqueta sobre el rombo, con fondo propio: no se encima con Lalo ni con el objeto.
+		var texto := str(titulo)
+		var ancho: float = fuente_texto.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var caja := Rect2(Vector2(-ancho * 0.5 - 8, -r - 30), Vector2(ancho + 16, 20))
+		draw_rect(caja, Color(0.02, 0.035, 0.05, 0.82 * a))
+		draw_rect(Rect2(caja.position, Vector2(2, caja.size.y)), Color(0.96, 0.78, 0.45, a))
+		draw_string(fuente_texto, Vector2(-ancho * 0.5, -r - 15), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.93, 0.95, 0.92, a))

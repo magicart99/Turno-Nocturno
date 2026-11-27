@@ -1,0 +1,3 @@
+Motor: 4.7.2-stable (official)
+Fallos: 0
+Pruebas: puertas, cierre con deteccion de cuerpos, empuje, inventario, ocultacion, apagon, circuito individual, modo mixto, escenas reutilizables.

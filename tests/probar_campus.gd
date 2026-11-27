@@ -145,6 +145,8 @@ func ejecutar() -> void:
 		c.interactuar(clave)
 		if clave == "revision_agua": await resolver_revision()
 	await create_timer(3.2).timeout
+	# Desde la v13 la USB queda visible al excavar y se recoge con otra interacción.
+	c.interactuar("archivo_enterrado")
 	c.interactuar("prefecta")
 	await esperar()
 	comprobar(c.etapa == 3 and c.exterior.get_node("PuertaSegundo/Colision").disabled,"Nivel 3 desbloquea físicamente su puerta")
@@ -152,6 +154,9 @@ func ejecutar() -> void:
 	await captura("campus_03_servicios",Vector2(1530,800),0.58)
 	c.interactuar("reporte")
 	comprobar(c.etapa == 3,"Reporte exige llave y revisiones")
+	# Desde la v13 el de Talleres recupera la grabación antes de entregar la llave de servicio.
+	c.interactuar("talleres")
+	await resolver_revision()
 	for clave in ["llave_servicio","revision_cafe","revision_banos"]:
 		c.interactuar(clave)
 		if clave != "llave_servicio": await resolver_revision()

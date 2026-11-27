@@ -2,6 +2,14 @@ extends Node2D
 
 const Geo = preload("res://src/world/geometria_campus.gd")
 const Guardado = preload("res://src/core/guardado.gd")
+const Puntaje = preload("res://src/core/puntaje.gd")
+## Cinemáticas de cada nivel (src/cinematics/guion_cinematicas.gd).
+var cine: Node
+## Intentos fallidos del turno (capturas y conversiones en Eco). Suma al reintentar.
+var intentos: int = 0
+## Sacudida de cámara por trauma: 0 nada, 1 máximo. Decae sola.
+var trauma: float = 0.0
+var ruido_camara := FastNoiseLite.new()
 var estado: int = 2
 var mapa: bool = false
 var zonas: Dictionary = {}
@@ -41,19 +49,19 @@ const INTRO: Array[String] = [
 	"Y en los archiveros, algo ya empezó a pasar lista.",
 ]
 const FINAL_ESCAPE: Array[String] = [
-	"Don Chuy sella el reporte. La pluma sube con un chirrido largo.",
-	"Lalo cruza. Detrás de él, el campus se queda en silencio.",
-	"Amanece. El cielo ya no es rojo.",
-	"Sigue siendo el mismo estudiante agotado, con la mochila llena de pendientes.",
+	"FINAL A · CIERRE DE TURNO",
+	"Don Chuy sella el reporte y la pluma sube con un chirrido largo. Lalo cruza solo.",
+	"Amanece. El cielo ya no es rojo. La hoja sigue sin firma, pero Lalo sigue teniendo nombre.",
 	"En la caseta, Don Chuy abre la bitácora y escribe: «Noche 2,191: sin novedades».",
-	"Mañana a las 00:00, alguien volverá a quedarse dormido en Dirección.\n¿Algo va a cambiar?",
+	"Dentro del campus, la de Cómputo, el de Talleres y la Prefecta siguen en turno.",
+	"Mañana a las 00:00, alguien volverá a quedarse dormido en Dirección.\nPara salvarlos a todos: Sello Roto, la USB del patio y cordura de 50 o más.",
 ]
 const FINAL_LIBERACION: Array[String] = [
-	"Don Chuy mira el Sello Roto y asiente. «Léelos en voz alta.»",
-	"Lalo pronuncia los nombres que el Archivero había borrado. Uno por uno.",
-	"La de Cómputo. El de Talleres. La Prefecta. Los que nadie volvió a nombrar.",
+	"FINAL B · LIBERACIÓN",
+	"Don Chuy mira el Sello Roto y asiente: «Léelos en voz alta».",
+	"Lalo pronuncia los nombres que el Archivero había borrado, uno por uno. La de Cómputo. El de Talleres. La Prefecta.",
 	"Los Ecos cruzan la pluma con él. Esta vez nadie se queda en turno.",
-	"Amanece. En el archivo, los expedientes cambian de BAJA a EGRESADO.",
+	"Amanece. En el Archivo General, cada expediente cambia de BAJA POR ABANDONO a EGRESADO.",
 	"Por primera vez en seis años, Don Chuy escribe otra cosa en su bitácora: «Turno cerrado».",
 ]
 const FINAL_ECO: Array[String] = [
@@ -65,9 +73,13 @@ const FINAL_ECO: Array[String] = [
 @onready var jugador: CharacterBody2D = $Jugador
 
 func _ready() -> void:
+	var inicio_carga := Time.get_ticks_msec()
 	add_to_group("control")
 	campana = preload("res://src/story/campana.gd").new()
 	add_child(campana)
+	ruido_camara.seed = 17
+	ruido_camara.frequency = 1.2
+	intentos = int(get_tree().get_meta("intentos_turno", 0))
 	add_child(preload("res://scenes/detalles_principal.tscn").instantiate())
 	preload("res://src/world/pared_v12.gd").renovar($Paredes)
 	add_child(preload("res://src/world/mobiliario_aulas.gd").new())
@@ -114,6 +126,10 @@ func _ready() -> void:
 	add_child(mente)
 	relato = preload("res://src/story/relato_turno.gd").new()
 	add_child(relato)
+	cine = preload("res://src/cinematics/guion_cinematicas.gd").new()
+	cine.name = "Cinematicas"
+	add_child(cine)
+	add_child(preload("res://src/world/iluminacion_dinamica.gd").new())
 	add_child(preload("res://src/world/director_terror.gd").new())
 	add_child(preload("res://src/story/ecos_memoria.gd").new())
 	resonancia = preload("res://src/world/archivo_resonante.gd").new()
@@ -125,6 +141,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	archivero.construir_rutas()
+	registrar_evento("escena_cargada", {"carga_ms": Time.get_ticks_msec() - inicio_carga})
 	var entrada: String = get_tree().get_meta("entrada_turno", "inicio")
 	get_tree().remove_meta("entrada_turno")
 	if entrada == "nuevo":
@@ -167,18 +184,21 @@ func iniciar() -> void:
 	while not archivero.lista:
 		await get_tree().process_frame
 	interfaz.fondo.activar(false)
-	# La introducción se muestra una vez por sesión; los reintentos empiezan directo.
+	interfaz.panel.hide()
+	# Cinemática inicial: Lalo llega en su carro a entregar la hoja que le faltaba firmar.
+	# Se muestra una vez por sesión; los reintentos empiezan directo (y se puede omitir).
 	if not get_tree().has_meta("intro_vista"):
 		get_tree().set_meta("intro_vista", true)
-		await secuencia(INTRO)
+		await cine.intro()
 	partida_iniciada = true
+	registrar_evento("partida_nueva")
 	interfaz.jugar()
 	transicion = true
-	anunciar("00:00  /  EL ÚLTIMO CUATRIMESTRE", "El campus entró en Turno Nocturno. Encuentra el radio y cierra tu turno.")
+	anunciar("NIVEL 1 · EDIFICIO PRINCIPAL", "Busca la llave maestra en Dirección y recupera tu expediente.")
 	sonidos.efecto("aviso", Vector2.INF, -16)
 	jugador.get_node("Camera2D").zoom = Vector2(1.65, 1.65)
 	var animacion := create_tween()
-	animacion.tween_property(jugador.get_node("Camera2D"), "zoom", Vector2(1.3, 1.3), 3.0)
+	animacion.tween_property(jugador.get_node("Camera2D"), "zoom", ZOOM_JUEGO, 2.2).set_trans(Tween.TRANS_SINE)
 	await animacion.finished
 	transicion = false
 	jugando = true
@@ -288,7 +308,10 @@ func _process(delta: float) -> void:
 	oscuridad.material.set_shader_parameter("cordura", clampf(jugador.cordura / 100.0, 0, 1))
 	# Temblor por peligro y un vaivén lento de respiración, siempre presente.
 	var respiracion := Vector2(sin(tiempo * 0.55), sin(tiempo * 0.8)) * 1.4
-	jugador.get_node("Camera2D").offset = Vector2(sin(tiempo*29), sin(tiempo*37)) * peligro * peligro * 2.5 + respiracion
+	# Sacudida por trauma con ruido suave: los golpes fuertes se sienten, los leves apenas.
+	trauma = maxf(0.0, trauma - delta * 1.1)
+	var sacudida := Vector2(ruido_camara.get_noise_2d(tiempo * 35.0, 0.0), ruido_camara.get_noise_2d(0.0, tiempo * 35.0)) * 22.0 * trauma * trauma
+	jugador.get_node("Camera2D").offset = Vector2(sin(tiempo*29), sin(tiempo*37)) * peligro * peligro * 2.5 + respiracion + sacudida
 	# Cordura: -1 punto cada 10 segundos en cordura.gd; distorsión progresiva.
 	latido -= delta
 	if peligro > 0.12 and latido <= 0:
@@ -379,6 +402,7 @@ func sacudir_camara(fuerza: float = 0.1) -> void:
 	susto_zoom = create_tween()
 	susto_zoom.tween_property(camara, "zoom", ZOOM_JUEGO * (1.0 + fuerza), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	susto_zoom.tween_property(camara, "zoom", ZOOM_JUEGO, 0.9).set_trans(Tween.TRANS_SINE)
+	trauma = minf(1.0, trauma + fuerza * 4.0)
 	Controles.vibrar(0.6, 0.2)
 
 func convertir_en_eco() -> void:
@@ -388,6 +412,8 @@ func convertir_en_eco() -> void:
 	jugando = false
 	transicion = true
 	motivo_fin = "eco"
+	sumar_intento()
+	registrar_evento("derrota", {"motivo": "eco_cordura_cero", "intentos": intentos, "tiempo_s": int(tiempo)})
 	jugador.sprite.pause()
 	archivero.sprite.pause()
 	Controles.vibrar(0.5, 0.6)
@@ -403,6 +429,8 @@ func archivar() -> void:
 	jugando = false
 	transicion = true
 	motivo_fin = "archivado"
+	sumar_intento()
+	registrar_evento("derrota", {"motivo": "capturado_por_archivero", "intentos": intentos, "tiempo_s": int(tiempo)})
 	jugador.sprite.pause()
 	archivero.sprite.pause()
 	Controles.vibrar(0.75, 0.4)
@@ -418,8 +446,14 @@ func ganar() -> void:
 	transicion = true
 	Controles.detener()
 	sonidos.efecto("recoger")
+	puntaje_final = Puntaje.total(self, true)
+	registrar_evento("victoria", {"final": "liberacion" if campana.final_liberado else "escape", "puntaje": puntaje_final, "tiempo_s": int(tiempo), "intentos": intentos})
+	await cine.final(campana.final_liberado)
+	cine.d.quitar_negro(0.8)
 	await secuencia(FINAL_LIBERACION if campana.final_liberado else FINAL_ESCAPE, true)
+	await mostrar_creditos()
 	transicion = false
+	record_nuevo = Controles.registrar_puntaje(puntaje_final)
 	interfaz.mostrar("victoria")
 	# Recompensas permanentes: sudaderas nuevas en Opciones.
 	var nuevas: Array[String] = []
@@ -427,6 +461,26 @@ func ganar() -> void:
 	if campana.final_liberado and Controles.desbloquear(2): nuevas.append("Verde UT")
 	if not nuevas.is_empty():
 		anunciar("RECOMPENSA DESBLOQUEADA", "Sudadera %s · elígela en Controles y opciones." % " y ".join(PackedStringArray(nuevas)))
+
+var puntaje_final: int = 0
+var record_nuevo := false
+
+## Envía un evento al monitoreo (devops/monitoreo/monitor.gd) si está activo.
+func registrar_evento(tipo: String, datos: Dictionary = {}) -> void:
+	var monitor := get_node_or_null("/root/Monitor")
+	if monitor != null:
+		monitor.registrar(tipo, datos)
+
+func sumar_intento() -> void:
+	intentos += 1
+	get_tree().set_meta("intentos_turno", intentos)
+
+func mostrar_creditos() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var creditos := preload("res://src/ui/creditos.gd").new()
+	add_child(creditos)
+	await creditos.terminado
 
 func modo_luz(modo: int) -> void:
 	estado = modo
@@ -471,11 +525,13 @@ func guardar_partida() -> bool:
 			continue
 		if objeto.tipo in ["puerta", "empujar"]:
 			objetos[str(objeto.name)] = {"posicion": [objeto.position.x, objeto.position.y], "abierto": objeto.abierto}
-	var datos := {"version": 1, "tiempo": tiempo, "estado_luz": estado, "zonas": zonas.duplicate(), "recogidos": recogidos.duplicate(), "objetos": objetos,
+	var datos := {"version": 1, "tiempo": tiempo, "intentos": intentos, "estado_luz": estado, "zonas": zonas.duplicate(), "recogidos": recogidos.duplicate(), "objetos": objetos,
 		"jugador": {"posicion": [jugador.position.x, jugador.position.y], "inventario": jugador.inventario.duplicate(), "energia": jugador.energia, "cordura": jugador.cordura, "linterna": jugador.linterna, "agachado": jugador.agachado, "sigilo": jugador.sigilo, "sigilo_agotado": jugador.sigilo_agotado, "descanso_sigilo": jugador.descanso_sigilo, "escondite": str(jugador.ultimo_escondite.name) if jugador.oculto and is_instance_valid(jugador.ultimo_escondite) else ""},
 		"archivero": {"posicion": [archivero.position.x, archivero.position.y], "destino": [archivero.destino.x, archivero.destino.y], "activo": archivero.activo, "estado": archivero.estado, "memoria": archivero.memoria, "espera": archivero.espera}}
 	datos["campana"] = campana.datos()
-	return Guardado.guardar(datos)
+	var correcto: bool = Guardado.guardar(datos)
+	if not correcto: registrar_evento("guardado_fallido", {"ruta": Guardado.ruta})
+	return correcto
 
 func cargar() -> void:
 	if Guardado.leer().is_empty():
@@ -485,6 +541,8 @@ func cargar() -> void:
 
 func reiniciar(entrada: String) -> void:
 	Controles.detener()
+	if entrada != "cargar":
+		get_tree().set_meta("intentos_turno", 0)
 	get_tree().set_meta("entrada_turno", entrada)
 	get_tree().reload_current_scene()
 
@@ -494,6 +552,7 @@ func aplicar_guardado() -> void:
 		interfaz.mostrar("inicio")
 		return
 	tiempo = datos.tiempo
+	intentos = maxi(int(datos.get("intentos", 0)), intentos)
 	estado = int(datos.get("estado_luz", 2))
 	zonas.merge(datos.zonas, true)
 	actualizar_luces()
@@ -540,6 +599,7 @@ func aplicar_guardado() -> void:
 	partida_iniciada = true
 	jugando = true
 	interfaz.jugar()
+	registrar_evento("partida_cargada", {"tiempo_s": int(tiempo)})
 	anunciar("TURNO RECUPERADO", "Tu expediente todavía sigue abierto.")
 
 func salir() -> void:

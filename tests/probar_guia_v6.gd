@@ -36,7 +36,8 @@ func ejecutar() -> void:
 	print("RECORRIDO_N2_PX: ",recorrido)
 	comprobar(recorrido<2976,"N2 más corto que los 2976 px de v4")
 	c.etapa=3;c.actualizar_accesos();await esperar();e.archivero.construir_rutas()
-	for clave in ["llave_servicio","revision_cafe","revision_banos","reporte"]:
+	# v13: primero el de Talleres (grabación), luego llave, revisiones y reporte.
+	for clave in ["talleres","llave_servicio","revision_cafe","revision_banos","reporte"]:
 		e.jugador.position=origen;g.actualizar_ruta()
 		comprobar(g.destino.clave==clave and not g.ruta.is_empty(),"Ruta de misión N3: "+clave)
 		if not g.ruta.is_empty():origen=g.ruta[-1]

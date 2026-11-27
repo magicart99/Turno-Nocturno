@@ -2,8 +2,12 @@ extends CharacterBody2D
 ## No ve al jugador: patrulla y sigue posiciones de sonidos con memoria limitada.
 const Geo = preload("res://src/world/geometria_campus.gd")
 const Animacion = preload("res://src/player/animacion_personaje.gd")
-@export var velocidad_patrulla: float = 65.0
-@export var velocidad_busqueda: float = 142.0
+## Única tabla de velocidades (px/s) por nivel: [patrulla, investigación]. GDD 5.5 y 13.
+## N1 lento para aprender sus patrones; N2–N3 normal; N4 rápido en el estacionamiento.
+## Lalo camina a 112 y corre a 205: siempre puede escapar corriendo si administra su resistencia.
+const VELOCIDADES := {1: [55.0, 88.0], 2: [65.0, 98.0], 3: [65.0, 98.0], 4: [72.0, 116.0]}
+@export var velocidad_patrulla: float = 55.0
+@export var velocidad_busqueda: float = 88.0
 var vision_reloj := 0.0
 var activo: bool = false
 var estado: String = "DORMIDO"
@@ -56,8 +60,8 @@ func construir_rutas() -> void:
 	# Intensidad por nivel (GDD): lento en el edificio principal para aprender sus
 	# patrones, y persecución intensa en el estacionamiento.
 	var etapa: int = clampi(escuela.campana.etapa, 1, 4)
-	velocidad_patrulla = 55.0 if etapa == 1 else 65.0
-	velocidad_busqueda = [88.0, 98.0, 98.0, 116.0][etapa - 1]
+	velocidad_patrulla = VELOCIDADES[etapa][0]
+	velocidad_busqueda = VELOCIDADES[etapa][1]
 	punto = 0
 	rejilla.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	rejilla.update()
@@ -99,6 +103,9 @@ func despertar() -> void:
 	create_tween().tween_property(sprite, "modulate:a", 1.0, 1.6)
 	escuela.anunciar("HA APARECIDO EL ARCHIVERO", "No busca tu rostro. Escucha tus pasos.")
 	escuela.sonidos.efecto("aviso")
+	# Primera aparición de la partida: cinemática corta de presentación.
+	if escuela.campana.lugar == "principal" and escuela.jugando and is_instance_valid(escuela.cine):
+		escuela.cine.primer_encuentro()
 
 func escuchar(posicion: Vector2, intensidad: float) -> void:
 	if escuela.campana.gracia_activa() or intensidad <= 0: return

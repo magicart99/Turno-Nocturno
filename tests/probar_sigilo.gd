@@ -55,7 +55,7 @@ func ejecutar() -> void:
 	var a: CharacterBody2D=escena.archivero
 	escena.partida_iniciada=true; escena.jugando=true; escena.interfaz.jugar()
 	comprobar(root.audio_listener_enable_2d,"Escucha 2D activada: puertas y enemigo audibles")
-	comprobar(escena.sonidos.ambiente.volume_db == -26,"Música aumentada 7 dB")
+	comprobar(escena.sonidos.ambiente.volume_db == -36,"Música ambiental en su nivel de mezcla (-36 dB; la tensión sube con el peligro)")
 	for nombre in ["crouch_down","crouch_right","crouch_up","crawl","dig","torch_down","torch_right","torch_up","torch_left","crawl_down","crawl_up","dig_down","dig_up"]:
 		comprobar(j.sprite.sprite_frames.has_animation(nombre),"Atlas importado: "+nombre)
 	for id in [0,3]:
@@ -164,7 +164,11 @@ func ejecutar() -> void:
 	comprobar(j.avance_accion==avance,"Excavación se pausa sin entregar el objeto")
 	escena.continuar()
 	await create_timer(3.1).timeout
-	comprobar(c.hechos.get("archivo_enterrado",false) and j.accion=="","Excavación completa entrega el archivo una sola vez")
+	# Desde la v13 la USB queda visible sobre el hoyo y se recoge con una segunda interacción.
+	comprobar(c.hechos.get("memoria_desenterrada",false) and not c.hechos.get("archivo_enterrado",false) and j.accion=="","Excavación completa deja la USB visible sin entregarla sola")
+	c.interactuar("archivo_enterrado",c.exterior.get_node("archivo_enterrado"))
+	c.interactuar("archivo_enterrado",c.exterior.get_node("archivo_enterrado"))
+	comprobar(c.hechos.get("archivo_enterrado",false) and j.inventario.count("Memoria USB del patio")==1,"Recoger la USB la entrega una sola vez")
 	var d: Dictionary=c.datos()
 	await c.restaurar(d)
 	comprobar(absf(c.gracia_patio-float(d.gracia_patio))<.5,"Cargar conserva segundos restantes, no regala otro minuto")

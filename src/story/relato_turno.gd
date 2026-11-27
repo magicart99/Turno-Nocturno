@@ -7,6 +7,14 @@ var restante := 0.0
 var espera := 6.0
 var cola: Array[String] = []
 var ultima_etapa := 0
+var nombre: Label
+var voz := ""
+var escritura := 0.0
+var silaba := 0.0
+const COLORES := {
+	"lalo": Color("8fc3ff"), "chuy": Color("f2c374"), "prefecta": Color("c8a4ff"),
+	"talleres": Color("9fe0b0"), "computo": Color("8ff0f0"), "archivero": Color("ff6a5a"),
+}
 const LINEAS_ETAPA := {
 	2: ["DON CHUY, POR RADIO · Ya estás afuera. Mira el cielo: rojo, como si no quisiera amanecer. Ni un grillo… aquí el ruido viaja lejos.",
 		"DON CHUY · Revisa la luz del andador y la toma de agua. La Prefecta cuida el segundo edificio; ella recuerda más que yo."],
@@ -49,13 +57,20 @@ func _ready() -> void:
 	estilo.content_margin_bottom = 12
 	fondo.add_theme_stylebox_override("panel",estilo)
 	capa.add_child(fondo)
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 2)
+	fondo.add_child(columna)
+	nombre = Label.new()
+	nombre.add_theme_font_override("font", preload("res://assets/fuentes/Rajdhani-SemiBold.ttf"))
+	nombre.add_theme_font_size_override("font_size", 16)
+	columna.add_child(nombre)
 	texto = Label.new()
 	texto.add_theme_font_override("font",preload("res://assets/fuentes/Barlow-Regular.ttf"))
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texto.custom_minimum_size = Vector2(544,48)
 	texto.add_theme_font_size_override("font_size",18)
 	texto.add_theme_color_override("font_color",Color("d6e7df"))
-	fondo.add_child(texto)
+	columna.add_child(texto)
 	fondo.hide()
 
 func decir(linea: String) -> void:
@@ -80,11 +95,44 @@ func _process(delta: float) -> void:
 			escuela.sonidos.efecto("radio_estatica", Vector2.INF, -16)
 			for linea in LINEAS_ETAPA[etapa]: decir(linea)
 	if restante <= 0 and not cola.is_empty():
-		texto.text = cola.pop_front()
-		restante = 7.0
-		fondo.modulate.a=0
-		create_tween().tween_property(fondo,"modulate:a",1.0,.35)
-		fondo.show()
+		mostrar_linea(cola.pop_front())
+	# Máquina de escribir con voz de murmullo: cada vocal suena con la voz de quien habla.
+	if texto.visible_characters >= 0 and texto.visible_characters < texto.get_total_character_count():
+		escritura += delta * 46.0
+		silaba -= delta
+		while texto.visible_characters < mini(int(escritura), texto.get_total_character_count()):
+			var letra: String = texto.text[texto.visible_characters].to_lower()
+			texto.visible_characters += 1
+			if voz != "" and silaba <= 0.0 and letra in ["a", "e", "i", "o", "u", "á", "é", "í", "ó", "ú"]:
+				silaba = 0.08
+				var vocal: String = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u"}.get(letra, letra)
+				escuela.sonidos.reproducir("voz_%s_%s" % [voz, vocal], -17.0, randf_range(0.93, 1.07))
+
+func mostrar_linea(linea: String) -> void:
+	# «QUIEN · texto»: el nombre va en color y el texto se escribe letra por letra.
+	var partes := linea.split(" · ", true, 1)
+	var quien := partes[0] if partes.size() == 2 else ""
+	nombre.text = quien
+	nombre.visible = quien != ""
+	nombre.add_theme_color_override("font_color", COLORES.get(_clave_voz(quien), Color("b9c9c6")))
+	texto.text = partes[1] if partes.size() == 2 else linea
+	texto.visible_characters = 0
+	escritura = 0.0
+	voz = _clave_voz(quien)
+	restante = 4.0 + texto.text.length() * 0.045
+	fondo.modulate.a = 0
+	create_tween().tween_property(fondo, "modulate:a", 1.0, .35)
+	fondo.show()
+
+func _clave_voz(quien: String) -> String:
+	var q := quien.to_upper()
+	if q.begins_with("LALO"): return "lalo"
+	if "CHUY" in q: return "chuy"
+	if "PREFECTA" in q: return "prefecta"
+	if "TALLERES" in q: return "talleres"
+	if "CÓMPUTO" in q or "COMPUTO" in q: return "computo"
+	if "ARCHIVERO" in q: return "archivero"
+	return ""
 
 func revision(clave: String) -> bool:
 	var c: Node = escuela.campana

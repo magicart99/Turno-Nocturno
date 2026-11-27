@@ -75,6 +75,7 @@ func ejecutar() -> void:
 		comprobar(not j.inventario.has("Grapadora"),"RB/R1 lanza objeto · ID %d"%dispositivo)
 		await boton(JOY_BUTTON_LEFT_SHOULDER,true,dispositivo)
 		await eje(JOY_AXIS_LEFT_X,.8,dispositivo)
+		await esperar(10)   # aceleración breve desde la v17 (arranque con peso)
 		comprobar(j.velocity.length()>150,"LB/L1 activa carrera · ID %d"%dispositivo)
 		await eje(JOY_AXIS_LEFT_X,0,dispositivo)
 		await boton(JOY_BUTTON_LEFT_SHOULDER,false,dispositivo)

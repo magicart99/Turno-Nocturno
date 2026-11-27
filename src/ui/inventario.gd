@@ -22,11 +22,11 @@ var cantidades: Dictionary={}
 var panel_misiones: PanelContainer
 const CATALOGO = {
  "Memoria USB del patio":["usb.png","EVIDENCIA","Desenterrada en el patio. Muéstrala a la Prefecta y después entrégala al de Talleres, en oficinas."],
- "Nota de la banca":["papeles.png","EVIDENCIA","Prueba que había alumnos dentro cuando cerraron. Entrégala a la Prefecta."],
- "Grabación recuperada":["usb.png","EVIDENCIA","El de Talleres recuperó las voces. Busca el reporte de cafetería para llevar las pruebas a Don Chuy."],
+ "Nota de la banca":["objetos/nota_banca.png","EVIDENCIA","Prueba que había alumnos dentro cuando cerraron. Entrégala a la Prefecta."],
+ "Grabación recuperada":["objetos/grabacion_recuperada.png","EVIDENCIA","El de Talleres recuperó las voces. Busca el reporte de cafetería para llevar las pruebas a Don Chuy."],
  "Linterna":["ui/linterna.svg","EQUIPO","Ilumina el camino. F / X para encenderla. El haz revela obstáculos, pero el Archivero puede verlo."],
  "Llave maestra":["llave.png","LLAVE","Acceso al expediente de Rectoría. Se utiliza automáticamente al interactuar."],
- "Llave de servicio":["llave.png","LLAVE","Abre el archivo detrás del mostrador. Se conserva para la misión."],
+ "Llave de servicio":["objetos/llave_servicio.png","LLAVE","Abre el archivo detrás del mostrador. Se conserva para la misión."],
  "Extintor":["extintor.png","EMERGENCIA","Una descarga frena al Archivero cercano durante 3 segundos. No atraviesa paredes. Un solo uso; el ruido puede atraerlo después."],
  "Grapadora":["grapadora.png","DISTRACCIÓN","Lánzala hacia donde apuntas. El golpe atrae al Archivero. Q / RB fuera del inventario."],
  "Termo de cafe":["termo.png","RECUPERACIÓN","Bebe para recuperar 15 puntos de cordura. Se consume; no hace falta usarlo inmediatamente."],
@@ -34,11 +34,11 @@ const CATALOGO = {
  "Sello roto":["sello_roto.png","EVIDENCIA","Puede revertir las bajas. Conserva el archivo enterrado y al menos 50 de cordura para ofrecer otra salida a los Ecos."],
  "Gafete de prefectura":["gafete.png","UN SOLO USO","Un cargo sigue impreso aunque su dueña ya no recuerde su nombre. Muéstralo y el Archivero te tratará como personal durante 12 segundos: no te escuchará ni te archivará."],
  "Memoria USB":["usb.png","EVIDENCIA","Registros rescatados de las computadoras. Una copia es más difícil de borrar que una persona."],
- "Acta sellada":["expediente.png","EVIDENCIA","Nadie dejó una hora de salida. Guarda este documento."],
+ "Acta sellada":["objetos/acta_sellada.png","EVIDENCIA","Nadie dejó una hora de salida. Guarda este documento."],
  "Radio":["campus/radio.svg","EQUIPO","La voz de Don Chuy es tu vínculo con la caseta. Los mensajes importantes aparecen como testimonios."],
  "Pala":["campus/pala_usuario.png","HERRAMIENTA","Úsala en la tierra removida del patio. Excavar tarda tres segundos y hace ruido."],
- "Archivo 001":["expediente.png","EVIDENCIA","Desenterrado junto a la USB. La primera baja no tiene firma: el archivo aprendió a archivar solo y se volvió el Archivero. Al reverso, a lápiz: «El sello que lo rompe sigue en Rectoría, junto a tu expediente»."],
- "Reporte de cierre":["expediente.png","MISIÓN","Llévalo a Don Chuy en vigilancia. Todavía puedes decidir qué ocurrirá con los demás."],
+ "Archivo 001":["objetos/archivo_001.png","EVIDENCIA","Desenterrado junto a la USB. La primera baja no tiene firma: el archivo aprendió a archivar solo y se volvió el Archivero. Al reverso, a lápiz: «El sello que lo rompe sigue en Rectoría, junto a tu expediente»."],
+ "Reporte de cierre":["objetos/reporte_cierre.png","MISIÓN","Llévalo a Don Chuy en vigilancia. Todavía puedes decidir qué ocurrirá con los demás."],
  "Memoria de la banca":["papeles.png","EVIDENCIA","La Prefecta firmaba las bajas. Este fragmento le permite recordar a quiénes pertenecían."],
  "Memoria: maqueta":["maqueta.png","EVIDENCIA","Un campus vacío en miniatura. Las aulas siguen ahí; faltan sus nombres."]
 }

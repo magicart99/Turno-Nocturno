@@ -15,7 +15,7 @@ var cerrando: bool = false
 var reloj: float = 0.0
 const VELOCIDAD := 40.0
 const PAUSA_LINEA := 2.8
-const FUENTE = preload("res://assets/fuentes/Barlow-Regular.ttf")
+const FUENTE = preload("res://assets/fuentes/SpecialElite-Regular.ttf")
 
 func _ready() -> void:
 	layer = 40
@@ -51,6 +51,8 @@ void fragment(){
 	var material_cielo := ShaderMaterial.new()
 	material_cielo.shader = sombreado
 	material_cielo.set_shader_parameter("amanecer", 1.0 if amanecer else 0.0)
+	# Sin valor inicial el parámetro no existe y el tween del amanecer falla en silencio.
+	material_cielo.set_shader_parameter("progreso", 0.0)
 	cielo.material = material_cielo
 	raiz.add_child(cielo)
 	texto = Label.new()

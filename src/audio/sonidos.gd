@@ -10,6 +10,10 @@ var variantes_pasos: Dictionary = {}
 ## Segundos de silencio pedidos por el director antes de un evento.
 var silencio: float = 0.0
 var presencia: AudioStreamPlayer2D
+## Música de cinemáticas y créditos: canal propio que no se corta al silenciar el ambiente.
+var musica_cine: AudioStreamPlayer
+var tween_cine: Tween
+const Catalogo = preload("res://src/audio/catalogo_audio.gd")
 
 func _ready() -> void:
 	volumen = Controles.volumen
@@ -29,13 +33,33 @@ func _ready() -> void:
 		recursos["eco_%d" % i] = load("res://assets/audio/v8/eco_%d.mp3" % i)
 	for nombre in ["goteo", "paso_baldosa"]:
 		recursos[nombre] = load("res://assets/audio/v11/" + nombre + ".wav")
+	# Espacios de reemplazo: un archivo en assets/audio/personalizados/<clave>.wav sustituye al original.
+	for nombre in recursos.keys():
+		var propio: String = Catalogo.personalizado(nombre)
+		if propio != "":
+			recursos[nombre] = load(propio)
+			if nombre in ["paso", "paso_exterior"]: variantes_pasos.erase("grass" if nombre == "paso_exterior" else "concrete")
+	for clave in Catalogo.claves():
+		var stream: AudioStream = Catalogo.cargar(clave)
+		if stream != null: recursos[clave] = stream
+	musica_cine = AudioStreamPlayer.new()
+	musica_cine.bus = "Música"
+	musica_cine.volume_db = -60.0
+	add_child(musica_cine)
 	for zona in ["pasillo", "cafeteria", "banos", "exterior"]:
 		var capa := AudioStreamPlayer.new()
 		capa.bus = "Ambiente"
-		var audio: AudioStreamWAV = load("res://assets/audio/v11/" + zona + ".wav")
-		audio.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		audio.loop_end = int(audio.data.size() / 2.0)
-		capa.stream = audio
+		var propio_zona: String = Catalogo.personalizado("ambiente_" + zona)
+		if propio_zona != "":
+			var reemplazo: AudioStream = load(propio_zona)
+			if reemplazo is AudioStreamOggVorbis or reemplazo is AudioStreamMP3: reemplazo.loop = true
+			elif reemplazo is AudioStreamWAV: reemplazo.loop_mode = AudioStreamWAV.LOOP_FORWARD; reemplazo.loop_end = int(reemplazo.get_length() * reemplazo.mix_rate)
+			capa.stream = reemplazo
+		else:
+			var audio: AudioStreamWAV = load("res://assets/audio/v11/" + zona + ".wav")
+			audio.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			audio.loop_end = int(audio.data.size() / 2.0)
+			capa.stream = audio
 		capa.volume_db = -60
 		add_child(capa)
 		capas[zona] = capa
@@ -51,7 +75,8 @@ func _ready() -> void:
 	ajustar(volumen)
 	tension = AudioStreamPlayer.new()
 	tension.bus = "Música"
-	tension.stream = load("res://assets/audio/cc0/ambient_horror.ogg")
+	var propio_tension: String = Catalogo.personalizado("tension")
+	tension.stream = load(propio_tension if propio_tension != "" else "res://assets/audio/cc0/ambient_horror.ogg")
 	tension.volume_db = -60
 	add_child(tension)
 	tension.finished.connect(tension.play)
@@ -125,11 +150,11 @@ func efecto(nombre: String, posicion: Vector2 = Vector2.INF, db: float = -8.0) -
 		reproductor.position = posicion
 		reproductor.max_distance = 900.0
 		reproductor.attenuation = 0.7
-	reproductor.bus = "Voces" if nombre.begins_with("eco_") or nombre in ["susurro", "murmullo", "grito"] else "SFX"
+	reproductor.bus = "Voces" if nombre.begins_with("eco_") or nombre.begins_with("voz_") or nombre in ["susurro", "murmullo", "grito"] else "SFX"
 	if nombre == "goteo": reproductor.bus = "Ambiente"
 	reproductor.stream = recursos[nombre]
-	if nombre in ["paso", "paso_exterior"]:
-		var tipo := "grass" if nombre == "paso_exterior" else "concrete"
+	var tipo := "grass" if nombre == "paso_exterior" else "concrete"
+	if nombre in ["paso", "paso_exterior"] and variantes_pasos.has(tipo):
 		reproductor.stream = variantes_pasos[tipo][pasos_indice % 4]
 		pasos_indice += 1
 	# Las fuentes CC0 tienen niveles distintos: compensa sin alterar los originales.
@@ -144,6 +169,40 @@ func efecto(nombre: String, posicion: Vector2 = Vector2.INF, db: float = -8.0) -
 	add_child(reproductor)
 	reproductor.finished.connect(reproductor.queue_free)
 	reproductor.play()
+
+## Reproduce un sonido del catálogo y devuelve el reproductor (para detenerlo o moverlo).
+func reproducir(nombre: String, db: float = -8.0, tono: float = 1.0, nodo: Node = null) -> Node:
+	if DisplayServer.get_name() == "headless" or not recursos.has(nombre):
+		return null
+	var reproductor: Node = AudioStreamPlayer.new() if nodo == null else AudioStreamPlayer2D.new()
+	reproductor.stream = recursos[nombre]
+	reproductor.volume_db = db
+	reproductor.pitch_scale = tono
+	reproductor.bus = "Voces" if nombre.begins_with("voz_") else "SFX"
+	if nodo == null:
+		add_child(reproductor)
+	else:
+		reproductor.max_distance = 1400.0
+		nodo.add_child(reproductor)
+	reproductor.finished.connect(reproductor.queue_free)
+	reproductor.play()
+	return reproductor
+
+## Música de cinemática con fundido. Cadena vacía la apaga.
+func musica(clave: String, db: float = -14.0, fundido: float = 1.5) -> void:
+	if DisplayServer.get_name() == "headless" or not is_instance_valid(musica_cine):
+		return
+	if tween_cine: tween_cine.kill()
+	tween_cine = create_tween()
+	if clave == "" or not recursos.has(clave):
+		tween_cine.tween_property(musica_cine, "volume_db", -60.0, fundido)
+		tween_cine.tween_callback(musica_cine.stop)
+		return
+	if musica_cine.stream != recursos[clave] or not musica_cine.playing:
+		musica_cine.stream = recursos[clave]
+		musica_cine.volume_db = -50.0
+		musica_cine.play()
+	tween_cine.tween_property(musica_cine, "volume_db", db, fundido)
 
 func ajustar(valor: float) -> void:
 	volumen = valor
@@ -165,6 +224,6 @@ func silenciar_ambiente(silenciar: bool) -> void:
 	tension.stream_paused = silenciar
 	if silenciar:
 		for voz in get_children():
-			if voz != ambiente and voz != tension and not voz in capas.values() and (voz is AudioStreamPlayer or voz is AudioStreamPlayer2D):
+			if voz != ambiente and voz != tension and voz != musica_cine and not voz in capas.values() and (voz is AudioStreamPlayer or voz is AudioStreamPlayer2D):
 				voz.stop()
 				voz.queue_free()

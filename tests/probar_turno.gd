@@ -128,7 +128,8 @@ func ejecutar() -> void:
 	enemigo.escuchar(Vector2(2496,670), 1.0)
 	comprobar(enemigo.activo and enemigo.estado == "INVESTIGANDO", "Ruido fuerte despierta al Archivero e inicia investigación")
 	var antes: Vector2 = enemigo.position
-	await esperar(60)
+	# v18: en el nivel 1 investiga a 88 px/s (tabla única) tras 0.55 s de reacción.
+	await esperar(120)
 	comprobar(enemigo.position.distance_to(antes) > 60, "Archivero avanza realmente siguiendo una ruta")
 	# Comprueba una puerta en el trayecto, no solamente la existencia de un camino.
 	jugador.position = Vector2(1800,670)
@@ -226,7 +227,9 @@ func ejecutar() -> void:
 	enemigo.memoria = 4
 	await esperar(3)
 	comprobar(not escena.jugando and escena.transicion, "Contacto con Archivero activa captura")
-	await create_timer(2.6).timeout
+	for intento in range(40):   # el video de archivado dura unos segundos
+		if escena.interfaz.menu_actual == "muerte": break
+		await create_timer(0.25).timeout
 	comprobar(escena.interfaz.menu_actual == "muerte", "Captura termina en menú Reintentar")
 	await capturar("turno_archivado")
 	escena.jugando = true

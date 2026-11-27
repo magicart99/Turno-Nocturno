@@ -1,0 +1,19 @@
+# Dueños por carpeta: GitHub pide su revisión en cada Pull Request que toque sus archivos.
+# Sustituyan los usuarios de ejemplo por los usuarios reales de GitHub de cada integrante.
+*                       @usuario_juanpablo
+/src/                   @usuario_alan
+/scenes/                @usuario_alan
+/tests/                 @usuario_alan
+/project.godot          @usuario_alan
+/assets/sprites/        @usuario_gerardo
+/assets/tilesets/       @usuario_gerardo
+/assets/fuentes/        @usuario_gerardo
+/assets/source_art/     @usuario_gerardo
+/assets/audio/          @usuario_alejandro
+/assets/cinematicas/    @usuario_alejandro
+/devops/                @usuario_alejandro
+/.github/workflows/     @usuario_alejandro
+/export_presets.cfg     @usuario_alejandro
+/README.md              @usuario_juanpablo
+/CHANGELOG.md           @usuario_juanpablo
+/docs/                  @usuario_juanpablo

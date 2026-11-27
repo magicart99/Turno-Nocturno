@@ -1,0 +1,41 @@
+OK: Director de cinemáticas creado
+OK: La intro no bloquea una partida nueva en modo headless
+OK: La intro termina en la sala de espera de Dirección
+OK: Las cinemáticas de nivel son solo de presentación
+OK: Las cinemáticas marcan su radio para no repetirla
+OK: Inserto Control a pantalla completa
+OK: Inserto Control a pantalla completa
+OK: Inserto Control a pantalla completa
+OK: Créditos incluyen a Juan Pablo Cavazos Silva
+OK: Créditos incluyen a Alan Ernesto Zamora Hernández
+OK: Créditos incluyen a Gerardo Jesús Berlanga Espinosa
+OK: Créditos incluyen a Alejandro de Ochoa Moreno
+OK: Créditos incluyen licencias de terceros
+OK: Con cordura 40 la liberación no está disponible
+OK: USB + Sello Roto + cordura 80 habilitan la liberación
+OK: Final B bloqueado no se puede confirmar
+OK: Final A se confirma desde la pantalla de decisión
+OK: La de Cómputo ofrece «Apagar el monitor y ayudarla» (GDD 3.1)
+OK: Apagar el monitor completa la ayuda a la de Cómputo
+OK: Un intento fallido se registra y resta puntaje
+OK: El final B suma su bono
+OK: Calificación acotada entre 5.0 y 10.0
+OK: Nivel 1 usa la tabla de velocidades
+OK: Nivel 2 usa la tabla de velocidades
+OK: Nivel 3 usa la tabla de velocidades
+OK: Nivel 4 usa la tabla de velocidades
+OK: Correr (205 px/s) siempre supera la persecución
+OK: Audio con respaldo: cine_auto_motor
+OK: Audio con respaldo: musica_intro
+OK: Audio con respaldo: voz_chuy_a
+OK: Audio con respaldo: voz_archivero_u
+OK: Audio con respaldo: final_amanecer
+OK: Sin archivo propio se usa el respaldo
+OK: Guía de espacios de audio presente
+OK: Iluminación dinámica activa
+OK: Tras parpadear, la lámpara vuelve a su energía base
+OK: Autoload Monitor registrado
+OK: Registro JSON Lines creado en user://logs
+OK: Métricas de FPS, RAM y % a 60 FPS disponibles
+OK: Versión semántica declarada en project.godot
+RESULTADO: 0 fallos

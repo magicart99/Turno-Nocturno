@@ -212,7 +212,7 @@ func interactuar(clave: String, _punto: Node2D = null) -> String:
 				return "Faltan pendientes. " + objetivo()
 			etapa = 2
 			completar("bitacora", "Registro enviado.")
-			cambiar_lugar("campus", Geo.ENTRADA)
+			_entrar_al_patio()
 			return "Salida registrada. El turno continúa afuera."
 		"volver_principal":
 			cambiar_lugar("principal", Vector2(2112, 1180))
@@ -248,7 +248,9 @@ func interactuar(clave: String, _punto: Node2D = null) -> String:
 			etapa = maxi(etapa, 3)
 			actualizar_accesos()
 			escuela.anunciar("NIVEL 3 · CAFETERÍA Y SERVICIOS", "La Prefecta reconoce la nota. Conserva la USB y llévala al de Talleres, en oficinas.")
-			return completar("autorizacion", "La Prefecta: esa grabación prueba lo que pasó. El de Talleres puede recuperarla.")
+			var aviso := completar("autorizacion", "La Prefecta: esa grabación prueba lo que pasó. El de Talleres puede recuperarla.")
+			escuela.cine.nivel_3()
+			return aviso
 		"acceso_segundo": return "La Prefecta debe autorizar el acceso." if etapa < 3 else "Acceso autorizado."
 		"llave_servicio":
 			if not hechos.get("talleres", false): return "El de Talleres guarda esta llave. Habla con él; está en oficinas."
@@ -261,7 +263,9 @@ func interactuar(clave: String, _punto: Node2D = null) -> String:
 			etapa = 4
 			actualizar_accesos()
 			escuela.anunciar("NIVEL 4 · ESTACIONAMIENTO", "Don Chuy: ya abrí el acceso. Evita rozar los autos; sus alarmas lo llaman.")
-			return completar(clave, "Reporte recogido. Entrégalo en la caseta.")
+			var aviso := completar(clave, "Reporte recogido. Entrégalo en la caseta.")
+			escuela.cine.nivel_4()
+			return aviso
 		"acceso_parking": return "Don Chuy abrirá este acceso cuando tengas el reporte."
 		"tienda":
 			escuela.abrir_tienda()
@@ -281,24 +285,57 @@ func interactuar(clave: String, _punto: Node2D = null) -> String:
 			if etapa < 4 or not hechos.get("reporte", false): return "Don Chuy: me falta tu reporte de cierre. No puedo levantar la pluma."
 			if hechos.get("reporte_entregado", false): return "Don Chuy: ya cerraste tu turno. Cruza la salida."
 			var opciones: Array[String] = ["Entregar reporte y salir"]
-			if hechos.get("archivo_enterrado", false) and escuela.jugador.inventario.has("Sello roto") and escuela.jugador.cordura >= 50:
+			if requisitos_liberacion_cumplidos():
 				opciones.append("Usar Sello Roto · liberar a los Ecos")
 			opciones.append("Volver")
-			escuela.interfaz.elegir("DON CHUY · VIGILANCIA", "Tu turno termina aquí. Tú decides qué pasa con los demás.", opciones, func(i: int):
-				if i == opciones.size() - 1: return
+			var resolver := func(i: int):
+				if i < 0 or i == opciones.size() - 1: return
 				final_liberado = i == 1
 				completar("reporte_entregado", "Don Chuy: salida registrada. Nos vemos al amanecer.")
 				actualizar_accesos()
 				escuela.sonidos.efecto("puerta")
-				escuela.anunciar("TURNO CERRADO", "Cruza la pluma. Los Ecos también saldrán." if final_liberado else "Cruza la pluma hacia la calle.")
-			)
+				escuela.anunciar("TURNO CERRADO", "Cruza la pluma. Los Ecos saldrán contigo." if final_liberado else "Cruza la pluma hacia la calle.")
+			if DisplayServer.get_name() == "headless":
+				escuela.interfaz.elegir("DON CHUY · VIGILANCIA", "Tu turno termina aquí. Tú decides qué pasa con los demás.", opciones, resolver)
+			else:
+				_decision_final(resolver)
 			return "Don Chuy revisa el reporte."
 		"salida_final": return "Cruza hacia la calle." if hechos.get("reporte_entregado", false) else "Entrega primero el reporte a Don Chuy."
 	return ""
 
+## GDD 3.5: USB del patio recuperada, Sello Roto en la mochila y cordura de 50 o más.
+func requisitos_liberacion() -> Array:
+	return [
+		["Memoria USB del patio recuperada", hechos.get("archivo_enterrado", false)],
+		["Sello Roto (Rectoría) en la mochila", escuela.jugador.inventario.has("Sello roto")],
+		["Cordura de 50 o más (ahora %d)" % int(escuela.jugador.cordura), escuela.jugador.cordura >= 50],
+	]
+
+func requisitos_liberacion_cumplidos() -> bool:
+	for r in requisitos_liberacion():
+		if not r[1]: return false
+	return true
+
+func _entrar_al_patio() -> void:
+	await cambiar_lugar("campus", Geo.ENTRADA)
+	escuela.cine.nivel_2()
+
+func _decision_final(resolver: Callable) -> void:
+	escuela.jugando = false
+	await escuela.cine.previa_decision()
+	var pantalla := preload("res://src/ui/decision_final.gd").new()
+	pantalla.requisitos = requisitos_liberacion()
+	pantalla.liberacion_disponible = requisitos_liberacion_cumplidos()
+	escuela.interfaz.visible = false
+	escuela.add_child(pantalla)
+	var indice: int = await pantalla.elegido
+	escuela.interfaz.visible = true
+	escuela.continuar()
+	resolver.call(indice)
+
 func mostrar_puzzle() -> void:
 	# GDD: corregir su bucle la libera; asustarla la hace gritar y delata a Lalo.
-	escuela.interfaz.elegir("LA DE CÓMPUTO / NO ME DEJES AQUÍ", "Cuando cerraron la escuela, yo seguía en esta sala.\nEn el monitor parpadea lo mismo cada noche: ENTER · ERROR · ENTER · ERROR. Mi examen nunca se envió.\nSi lo envías por mí, el bucle termina. Escondimos una memoria USB bajo la tierra del patio: llévasela a la Prefecta.", ["Pulsar ENTER por ella: enviar su examen", "Pulsar ESC: cancelar el envío", "Desconectar el monitor de golpe"], func(i: int):
+	escuela.interfaz.elegir("LA DE CÓMPUTO / NO ME DEJES AQUÍ", "Cuando cerraron la escuela, yo seguía en esta sala.\nEn el monitor parpadea lo mismo cada noche: ENTER · ERROR · ENTER · ERROR. Mi examen nunca se envió.\nApaga el monitor por mí y el bucle termina. Escondimos una memoria USB bajo la tierra del patio: llévasela a la Prefecta.", ["Apagar el monitor y ayudarla", "Pulsar ESC: dejar que el examen se repita", "Desconectar el monitor de golpe"], func(i: int):
 		if hechos.get("computo", false): return
 		if i == 0:
 			completar("computo", "Examen enviado. El bucle se rompió. Recoge la radio y la pala; sal al patio por la bitácora.")
@@ -405,6 +442,7 @@ func cambiar_lugar(destino: String, posicion: Vector2, anuncio: bool = true) -> 
 	escuela.rutas_pendientes = false
 	cambiando = false
 	escuela.jugando = seguir
+	escuela.registrar_evento("cambio_lugar", {"destino": destino, "nivel_actual": etapa})
 	if anuncio:
 		escuela.anunciar("NIVEL %d · %s" % [etapa, "CAMPUS" if destino == "campus" else "EDIFICIO PRINCIPAL"], objetivo())
 		if gracia_activa():

@@ -15,7 +15,7 @@ def save(im,name):
     h=bytearray(128);struct.pack_into('<IHHHHH',h,0,128+len(frame),0xA5E0,1,*im.size,32);struct.pack_into('<I',h,14,1);struct.pack_into('<H',h,18,100);h[32]=0;h[34:36]=struct.pack('<H',256);h[36]=h[37]=1
     (out/(name+'.aseprite')).write_bytes(h+frame)
 colors=['#d5aa40','#ac4f37','#a83238','#c09c65','#688246','#be642f','#395a80','#673e58']
-names=['sabritas','adobadas','coca_cola','marias','limon','churritos','agua','chocolate']
+names=['papas_naturales','papas_adobadas','refresco','galletas','limon','churritos','agua','chocolate']
 icons=[]
 for idx,(name,col) in enumerate(zip(names,colors)):
     im=Image.new('RGBA',(24,32));d=ImageDraw.Draw(im)

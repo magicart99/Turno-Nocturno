@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btg1sg18ghhh8"
-path="res://.godot/imported/coca_cola.png-950670c90bad93e2ebcd5f4b6d035322.ctex"
+uid="uid://p3jqyvgfekal"
+path="res://.godot/imported/refresco.png-6c57cd8d8161e8debf6827efbf047b5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cafeteria/pixel/coca_cola.png"
-dest_files=["res://.godot/imported/coca_cola.png-950670c90bad93e2ebcd5f4b6d035322.ctex"]
+source_file="res://assets/sprites/cafeteria/pixel/refresco.png"
+dest_files=["res://.godot/imported/refresco.png-6c57cd8d8161e8debf6827efbf047b5a.ctex"]
 
 [params]
 

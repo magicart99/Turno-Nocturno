@@ -120,7 +120,14 @@ func _physics_process(delta: float) -> void:
 	if escuela.campana.refresco > 0: ruido *= 0.65
 	sprite.modulate.a = 0.0 if oculto else 1.0
 	$Linterna.enabled = linterna and not oculto
-	if Controles.usando_mando and Controles.mando >= 0:
+	if Controles.tactil:
+		# Táctil: el stick derecho apunta; sin tocarlo, la luz sigue la dirección de la marcha.
+		var apunte := Input.get_vector("apuntar_izquierda", "apuntar_derecha", "apuntar_arriba", "apuntar_abajo", 0.3)
+		if apunte.length() > 0.3:
+			apuntado = apunte.normalized()
+		elif movimiento.length() > 3:
+			apuntado = movimiento.normalized()
+	elif Controles.usando_mando and Controles.mando >= 0:
 		var palanca := Vector2(Input.get_joy_axis(Controles.mando, JOY_AXIS_RIGHT_X), Input.get_joy_axis(Controles.mando, JOY_AXIS_RIGHT_Y))
 		if palanca.length() > 0.34:
 			apuntado = palanca.normalized()

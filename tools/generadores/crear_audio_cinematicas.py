@@ -1,4 +1,4 @@
-"""Genera los sonidos de respaldo de las cinemáticas, voces y créditos (síntesis original del equipo).
+"""Genera los sonidos de respaldo de las cinemáticas y los créditos (síntesis original del equipo).
 
 Uso: python tools/generadores/crear_audio_cinematicas.py
 Salida: assets/audio/sintetizados/*.wav (mono, 22 050 Hz, 16 bits).
@@ -168,17 +168,6 @@ def tema(seg=40.0, base=55.0, oscuro=True):
     return x * env(len(tt), 3.0, 4.0)
 
 
-VOCALES = {"a": (730, 1090), "e": (530, 1840), "i": (270, 2290), "o": (570, 840), "u": (300, 870)}
-VOCES = {"lalo": 150, "chuy": 105, "prefecta": 215, "talleres": 130, "computo": 245, "archivero": 70}
-
-
-def silaba(f0, vocal, seg=0.085):
-    tt = t(seg)
-    f1, f2 = VOCALES[vocal]
-    pulso = np.sign(np.sin(2 * np.pi * f0 * tt)) * 0.5 + np.sin(2 * np.pi * f0 * tt)
-    voz = pulso * (np.sin(2 * np.pi * f1 * tt) * 0.6 + np.sin(2 * np.pi * f2 * tt) * 0.3)
-    return voz * env(len(tt), 0.008, 0.04)
-
 
 if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
@@ -197,6 +186,3 @@ if __name__ == "__main__":
     guardar("final_amanecer", amanecer(), 0.5)
     guardar("musica_intro", tema(40.0, 55.0, True), 0.55)
     guardar("musica_final", tema(40.0, 65.4, False), 0.5)
-    for voz, f0 in VOCES.items():
-        for vocal in VOCALES:
-            guardar("voz_%s_%s" % (voz, vocal), silaba(f0, vocal), 0.5)

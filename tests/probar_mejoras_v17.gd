@@ -43,8 +43,13 @@ func ejecutar() -> void:
 	puerta.establecer_puerta(false)
 	check(e.guardar_partida(), "Guardar funciona con el mobiliario nuevo")
 	# HUD
+	# v18: el panel aparece bajo demanda (H / cruceta arriba) para no saturar la pantalla.
+	e.interfaz.estado_fijo = true
+	e.interfaz.hud_estado.modulate.a = 1.0
 	e.interfaz._process(0.016)
+	e.interfaz.hud_estado._process(0.016)
 	check(e.interfaz.hud_estado.visible and not e.interfaz.barras.visible, "Panel de estado sustituye la línea de texto")
+	e.interfaz.estado_fijo = false
 	# Puntos seguros y gafete
 	var seguro: Node2D = null
 	for n in e.get_tree().get_nodes_in_group("puntos_seguros"):

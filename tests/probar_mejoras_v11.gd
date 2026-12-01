@@ -36,7 +36,7 @@ func ejecutar() -> void:
 	check(e.jugador.sonido_paso() == "paso_baldosa", "Pasos de baldosa")
 	e.jugador.position = Vector2(1000,640)
 	check(ui.objetos.size() == 8, "Ocho productos con imágenes")
-	ui.seleccionar("Coca-Cola")
+	ui.seleccionar("Refresco de cola")
 	await esperar(20); await foto("cafeteria_productos")
 	check(e.puede_guardar(), "Puede guardar compras al cerrar desde tienda segura")
 	for item in ui.objetos:
@@ -51,15 +51,15 @@ func ejecutar() -> void:
 	check(e.jugando and not is_instance_valid(e.inventario_ui), "Cerrar tienda devuelve el control")
 	j.cordura = 80; j.energia = 90; j.sigilo = 90
 	var productos = load("res://src/world/productos_cafeteria.gd")
-	check(productos.consumir(e, "Marías Gamesa"), "Consumir galletas")
+	check(productos.consumir(e, "Galletas de vainilla"), "Consumir galletas")
 	check(j.cordura == 100 and j.energia == 100, "Recuperación limitada a 100")
-	check(not productos.consumir(e, "Sabritas Original"), "No desperdicia comida con medidor lleno")
+	check(not productos.consumir(e, "Papas naturales"), "No desperdicia comida con medidor lleno")
 	j.energia = 10; j.sigilo = 20; j.sigilo_agotado = true
-	check(productos.consumir(e, "Coca-Cola"), "Consumir refresco")
+	check(productos.consumir(e, "Refresco de cola"), "Consumir refresco")
 	check(j.energia == 60 and j.sigilo == 40 and not j.sigilo_agotado and e.campana.refresco == 45, "Refresco recupera resistencia, sigilo y activa efecto")
 	check(e.guardar_partida(), "Guardado de compras")
 	var guardado: Dictionary = e.Guardado.leer()
-	check(guardado.jugador.inventario.has("Sabritas Original") and guardado.campana.monedas == 0, "Compras y saldo persisten")
+	check(guardado.jugador.inventario.has("Papas naturales") and guardado.campana.monedas == 0, "Compras y saldo persisten")
 	e.campana.etapa = 3
 	await e.campana.cambiar_lugar("campus", Vector2(1510, 1440), false)
 	await esperar(5)

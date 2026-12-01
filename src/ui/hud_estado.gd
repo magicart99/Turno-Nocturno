@@ -20,6 +20,7 @@ var fuente_texto: Font = preload("res://assets/fuentes/Barlow-Regular.ttf")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modulate.a = 0.0
 	position = Vector2(24, 116)
 	size = Vector2(ANCHO, 128)
 	estilo = StyleBoxFlat.new()
@@ -37,7 +38,7 @@ func valor(nombre: String) -> float:
 	return escuela.jugador.sigilo
 
 func _process(delta: float) -> void:
-	visible = escuela.jugando and escuela.campana != null
+	visible = escuela.jugando and escuela.campana != null and modulate.a > 0.01
 	if not visible:
 		return
 	tiempo += delta

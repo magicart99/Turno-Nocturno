@@ -118,7 +118,7 @@ func ejecutar() -> void:
 
 	# --- Audio: catálogo con respaldo y espacios personalizados.
 	var Catalogo = load("res://src/audio/catalogo_audio.gd")
-	for clave in ["cine_auto_motor", "musica_intro", "voz_chuy_a", "voz_archivero_u", "final_amanecer"]:
+	for clave in ["cine_auto_motor", "musica_intro", "cine_campanada", "final_amanecer"]:
 		check(ResourceLoader.exists(Catalogo.ruta(clave)), "Audio con respaldo: " + clave)
 	check(Catalogo.personalizado("no_existe_jamas") == "", "Sin archivo propio se usa el respaldo")
 	check(FileAccess.file_exists("res://assets/audio/personalizados/LEEME.md"), "Guía de espacios de audio presente")
@@ -145,6 +145,46 @@ func ejecutar() -> void:
 		var m: Dictionary = monitor.metricas()
 		check(m.has("fps_promedio_sesion") and m.has("ram_mb") and m.has("porcentaje_60fps"), "Métricas de FPS, RAM y % a 60 FPS disponibles")
 	check(ProjectSettings.get_setting("application/config/version", "") != "", "Versión semántica declarada en project.godot")
+
+	# --- Ronda de ajustes v18.1: HUD limpio, táctil, tienda, monedas, cordura y voces.
+	e.jugando = true
+	e.interfaz.estado_fijo = false
+	e.interfaz.estado_temporal = 0.0
+	e.interfaz.cordura_previa = e.jugador.cordura
+	e.interfaz.alerta_espera = 99.0
+	await create_timer(0.6).timeout
+	check(e.interfaz.hud_estado.modulate.a < 0.05, "Las barras de estado no ocupan la pantalla por defecto")
+	e.interfaz.alternar_estado()
+	await create_timer(0.5).timeout
+	check(e.interfaz.hud_estado.modulate.a > 0.9, "H / cruceta arriba muestra las barras de estado")
+	e.interfaz.alternar_estado()
+	check(InputMap.has_action("estado") and InputMap.has_action("apuntar_derecha"), "Acciones de estado y apuntado táctil registradas")
+	var tactil: Node = null
+	for hijo in e.get_children():
+		if hijo.get_script() == load("res://src/ui/controles_tactiles.gd"): tactil = hijo
+	check(tactil != null and tactil.botones.get_child_count() == 9, "Controles táctiles con stick y nueve botones")
+	var Productos = load("res://src/world/productos_cafeteria.gd")
+	var nombres: String = " ".join(PackedStringArray(Productos.PRODUCTOS.keys()))
+	check(not ("Sabritas" in nombres or "Coca" in nombres or "Gamesa" in nombres), "Productos de la cafetería sin marcas comerciales")
+	check(not FileAccess.file_exists("res://src/world/contacto_productos.gd"), "La tienda ya no se abre por contacto")
+	check(not ResourceLoader.exists("res://assets/audio/sintetizados/voz_lalo_a.wav"), "Sin voces de personajes")
+	var Geo = load("res://src/world/geometria_campus.gd")
+	if not is_instance_valid(c.exterior): await c.cambiar_lugar("campus", Geo.ENTRADA, false)
+	var monedas_fuera := 0
+	for punto in get_nodes_in_group("puntos_campana"):
+		if str(punto.get("clave")).begins_with("moneda_") and not "principal" in str(punto.get("clave")) and (Geo.ESTACIONAMIENTO.has_point(punto.global_position) or punto.global_position.x > 2300):
+			monedas_fuera += 1
+	check(monedas_fuera == 0, "Ninguna moneda en el estacionamiento ni junto a la caseta")
+	c.interactuar("tienda")
+	await esperar(3)
+	check(e.interfaz.menu_actual == "tienda", "El botón de interactuar abre la tienda")
+	e.continuar()
+	await c.cambiar_lugar("principal", Vector2(2112, 1120), false)
+	e.jugando = true
+	e.jugador.cordura = 0.0
+	await create_timer(0.4).timeout
+	check(e.jugando and e.interfaz.menu_actual != "muerte", "Cordura en cero no es derrota (GDD 5.3)")
+	e.jugador.cordura = 80.0
 
 	lineas.append("RESULTADO: %d fallos" % fallos)
 	print("RESULTADO: %d fallos" % fallos)

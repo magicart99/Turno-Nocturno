@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Director de cinemáticas: barras de cine, cámara propia, rótulos, subtítulos con voz,
+## Director de cinemáticas: barras de cine, cámara propia, rótulos, subtítulos,
 ## párpados, destellos e insertos. Todas las cinemáticas son de presentación: la lógica
 ## de campaña sigue en campana.gd, así que omitir nunca deja el juego en un estado distinto.
 ##
@@ -199,6 +199,7 @@ func empezar(posicion: Vector2, zoom: float = 1.0, con_barras: bool = true) -> v
 	camara.rotation = 0.0
 	camara.make_current()
 	pista.visible = not omitir
+	pista.text = "Mantén el dedo en la pantalla para omitir" if Controles.tactil else "Mantén Esc / B para omitir"
 	anillo.visible = false
 	if con_barras:
 		await barras(true, 0.8)
@@ -254,7 +255,9 @@ func _process(delta: float) -> void:
 	_reloj += delta
 	if not activa:
 		return
-	var mantener_omitir: bool = Input.is_action_pressed("pausa") or Input.is_action_pressed("ui_cancel")
+	# En pantallas táctiles: un toque adelanta y mantener el dedo apoyado omite.
+	var dedo: bool = Controles.tactil and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var mantener_omitir: bool = Input.is_action_pressed("pausa") or Input.is_action_pressed("ui_cancel") or dedo
 	if mantener_omitir and not omitir:
 		_mantener += delta
 		anillo.visible = true
@@ -415,9 +418,9 @@ func rotulo(arriba: String, abajo: String = "", duracion: float = 3.2, sonido: b
 	await _esperar_tween(salida)
 
 
-## Subtítulo con máquina de escribir y voz de murmullo por vocal.
+## Subtítulo con efecto de máquina de escribir (sin voces).
 ## automatico = true: avanza solo (útil mientras la cámara se mueve).
-func decir(quien: String, linea: String, voz: String = "", automatico: bool = false) -> void:
+func decir(quien: String, linea: String, automatico: bool = false) -> void:
 	if omitir:
 		return
 	nombre.text = quien
@@ -430,8 +433,7 @@ func decir(quien: String, linea: String, voz: String = "", automatico: bool = fa
 	_avanzar = false
 	var total := linea.length()
 	var visibles := 0.0
-	var silaba := 0.0
-	var ritmo: float = 44.0 if voz != "archivero" else 26.0
+	var ritmo: float = 26.0 if quien == "EL ARCHIVERO" else 44.0
 	while texto.visible_characters < total and not omitir:
 		await get_tree().process_frame
 		var dt := get_process_delta_time()
@@ -439,14 +441,7 @@ func decir(quien: String, linea: String, voz: String = "", automatico: bool = fa
 			texto.visible_characters = total
 			break
 		visibles += dt * ritmo
-		silaba += dt
-		while texto.visible_characters < mini(total, int(visibles)):
-			var letra: String = linea[texto.visible_characters].to_lower()
-			texto.visible_characters += 1
-			var vocal := _vocal(letra)
-			if vocal != "" and voz != "" and silaba >= 0.075:
-				silaba = 0.0
-				escuela.sonidos.reproducir("voz_%s_%s" % [voz, vocal], -13.0, randf_range(0.92, 1.08))
+		texto.visible_characters = mini(total, int(visibles))
 	_avanzar = false
 	if automatico:
 		await esperar(1.1 + total * 0.035)
@@ -461,16 +456,6 @@ func decir(quien: String, linea: String, voz: String = "", automatico: bool = fa
 	var salida := create_tween()
 	salida.tween_property(caja, "modulate:a", 0.0, 0.15)
 	await _esperar_tween(salida)
-
-
-func _vocal(letra: String) -> String:
-	match letra:
-		"a", "á": return "a"
-		"e", "é": return "e"
-		"i", "í": return "i"
-		"o", "ó": return "o"
-		"u", "ú", "ü": return "u"
-	return ""
 
 
 ## Inserto en primer plano: un Control que se dibuja a sí mismo (reloj, hoja, sello).

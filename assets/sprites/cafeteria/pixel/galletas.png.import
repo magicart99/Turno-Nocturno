@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cn014urjhfjwd"
-path="res://.godot/imported/marias.png-7eb48652802d4e1e9bdc886aa706573f.ctex"
+uid="uid://dfxg3gxo4b43m"
+path="res://.godot/imported/galletas.png-9b5bce4e1446392e75c6bb6406d60974.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cafeteria/pixel/marias.png"
-dest_files=["res://.godot/imported/marias.png-7eb48652802d4e1e9bdc886aa706573f.ctex"]
+source_file="res://assets/sprites/cafeteria/pixel/galletas.png"
+dest_files=["res://.godot/imported/galletas.png-9b5bce4e1446392e75c6bb6406d60974.ctex"]
 
 [params]
 

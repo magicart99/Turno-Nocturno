@@ -64,12 +64,6 @@ const FINAL_LIBERACION: Array[String] = [
 	"Amanece. En el Archivo General, cada expediente cambia de BAJA POR ABANDONO a EGRESADO.",
 	"Por primera vez en seis años, Don Chuy escribe otra cosa en su bitácora: «Turno cerrado».",
 ]
-const FINAL_ECO: Array[String] = [
-	"Tus pasos ya no suenan como tuyos.",
-	"Intentas decir tu nombre y solo sale tu matrícula.",
-	"El Archivero no necesitó alcanzarte. La presión hizo el trabajo.",
-	"EXPEDIENTE CERRADO · MOTIVO: ABANDONO",
-]
 @onready var jugador: CharacterBody2D = $Jugador
 
 func _ready() -> void:
@@ -117,6 +111,9 @@ func _ready() -> void:
 	add_child(preload("res://src/ui/tutorial.gd").new())
 	crear_puntos_seguros()
 	add_child(preload("res://src/ui/indicador_interaccion.gd").new())
+	var tactiles := preload("res://src/ui/controles_tactiles.gd").new()
+	tactiles.escuela = self
+	add_child(tactiles)
 	crear_oscuridad()
 	interfaz = preload("res://src/ui/interfaz.gd").new()
 	interfaz.escuela = self
@@ -250,6 +247,10 @@ func _input(evento: InputEvent) -> void:
 		var anterior: bool = gatillos_mapa.get(clave,false)
 		gatillos_mapa[clave] = presionado
 		if not presionado or anterior: return
+	if evento.is_action_pressed("estado") and jugando:
+		interfaz.alternar_estado()
+		get_viewport().set_input_as_handled()
+		return
 	if evento.is_action_pressed("mapa") or evento.is_action_pressed("minimapa"):
 		if partida_iniciada and not transicion and jugador.accion == "":
 			if interfaz.menu_actual == "mapa": continuar()
@@ -325,18 +326,21 @@ func _process(delta: float) -> void:
 	interfaz.barras.text = "CORDURA %03d   /   RESISTENCIA %03d   /   RUIDO %s   /   OBJETOS %d" % [ceili(jugador.cordura), int(jugador.energia), "ALTO" if jugador.ruido > 0.5 else ("BAJO" if jugador.ruido > 0 else "SILENCIO"), jugador.inventario.size()]
 	if campana.gracia_activa():
 		interfaz.hud.text += "\nRECOLECTA Y EXPLORA · %02d s antes del Archivero" % ceili(campana.gracia_patio)
-	interfaz.hud.modulate = Color("ffc4a8") if campana.gracia_activa() and campana.gracia_patio <= 10 else Color.WHITE
+	interfaz.hud.self_modulate = Color("ffc4a8") if campana.gracia_activa() and campana.gracia_patio <= 10 else Color.WHITE
 	interfaz.barras.text += "   /   MOCHILA %d/6" % preload("res://src/player/mochila.gd").usados(jugador.inventario)
 	interfaz.barras.text += "   /   PILA %d%%   /   $%d" % [int(campana.bateria), campana.monedas]
 	interfaz.barras.text += "\nSIGILO %d%% · %.1f s disponibles  /  CIRCUITO: %s"%[int(jugador.sigilo),jugador.sigilo/5.0,campana.alimentado.replace("_"," ") if campana.alimentado!="" else "NINGUNO"]
 	if jugador.agachado: interfaz.barras.text += "  ·  AGACHADO"
 	var cercano: Node2D = jugador.ultimo_escondite if jugador.oculto else jugador.mas_cercano()
 	cercano_actual = cercano if is_instance_valid(cercano) else null
-	var ayuda: String = "[%s] %s" % [Controles.boton_interaccion(), "Salir del escondite" if jugador.oculto else cercano.titulo] if is_instance_valid(cercano) else ""
+	# Pantalla limpia: la marca flotante ya indica la interacción; aquí solo el avance de una
+	# acción en curso y el último mensaje, que se desvanece a los pocos segundos.
+	var ayuda: String = ""
 	if jugador.accion != "": ayuda = ("EXCAVANDO" if jugador.accion == "excavar" else ("ENTRANDO AL ESCONDITE" if jugador.accion == "entrar" else "SALIENDO DEL ESCONDITE")) + " · %d%%" % int(100 * jugador.avance_accion / jugador.duracion_accion)
-	# Los controles se recuerdan solo los primeros minutos; después la pantalla queda limpia.
-	var controles: String = ("B / Círculo: sigilo · LT / RT: plano · Y: mochila · RB: distraer · Start: pausa" if Controles.usando_mando else "C / Ctrl: sigilo · V / Tab: plano · I: mochila · Esc: pausa") if tiempo < 150.0 else ""
-	interfaz.ayuda.text = ayuda + "\n" + jugador.mensaje + "\n" + controles
+	elif jugador.oculto: ayuda = "OCULTO · %s para salir" % Controles.boton_interaccion()
+	interfaz.avisar_mensaje(jugador.mensaje)
+	interfaz.ayuda.text = (ayuda + "\n" if ayuda != "" else "") + jugador.mensaje
+	interfaz.accion_en_curso = ayuda != ""
 	for luz in get_tree().get_nodes_in_group("parpadeo"):
 		luz.enabled = zonas.get("Computo",false) and not campana.hechos.get("computo",false)
 		luz.energy = float(luz.get_meta("energia_base", 0.5)) * (0.8 + 0.2 * sin(tiempo * 9.0))
@@ -404,24 +408,6 @@ func sacudir_camara(fuerza: float = 0.1) -> void:
 	susto_zoom.tween_property(camara, "zoom", ZOOM_JUEGO, 0.9).set_trans(Tween.TRANS_SINE)
 	trauma = minf(1.0, trauma + fuerza * 4.0)
 	Controles.vibrar(0.6, 0.2)
-
-func convertir_en_eco() -> void:
-	# GDD: con la cordura en cero Lalo no muere; se convierte en un Eco.
-	if not jugando:
-		return
-	jugando = false
-	transicion = true
-	motivo_fin = "eco"
-	sumar_intento()
-	registrar_evento("derrota", {"motivo": "eco_cordura_cero", "intentos": intentos, "tiempo_s": int(tiempo)})
-	jugador.sprite.pause()
-	archivero.sprite.pause()
-	Controles.vibrar(0.5, 0.6)
-	sonidos.efecto("susurro", Vector2.INF, -8)
-	await secuencia(FINAL_ECO)
-	transicion = false
-	Controles.detener()
-	interfaz.mostrar("muerte")
 
 func archivar() -> void:
 	if not jugando:
@@ -558,9 +544,12 @@ func aplicar_guardado() -> void:
 	actualizar_luces()
 	jugador.position = Vector2(datos.jugador.posicion[0], datos.jugador.posicion[1])
 	jugador.inventario.assign(datos.jugador.inventario)
+	# v18: productos de la cafetería sin marcas comerciales (partidas anteriores).
+	var renombrados := {"Sabritas Original": "Papas naturales", "Sabritas Adobadas": "Papas adobadas", "Coca-Cola": "Refresco de cola", "Marías Gamesa": "Galletas de vainilla"}
+	for i in range(jugador.inventario.size()):
+		jugador.inventario[i] = renombrados.get(jugador.inventario[i], jugador.inventario[i])
 	jugador.energia = datos.jugador.energia
-	# El punto seguro devuelve un mínimo de cordura para no reaparecer convertido en Eco.
-	jugador.cordura = maxf(float(datos.jugador.cordura), 20.0)
+	jugador.cordura = float(datos.jugador.cordura)
 	jugador.linterna = datos.jugador.linterna
 	jugador.agachado = bool(datos.jugador.get("agachado",false))
 	jugador.sigilo = float(datos.jugador.get("sigilo",100.0))

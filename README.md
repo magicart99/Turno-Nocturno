@@ -24,11 +24,14 @@ Lalo llega en su carro a la universidad casi a medianoche: solo le falta la firm
 | Encender / apagar linterna | F | X / Cuadrado |
 | Agacharse (sigilo) | C / Ctrl | B / Círculo |
 | Plano completo | V / Tab / M | LT / RT |
-| Mochila y misiones | I | Y / Triángulo |
+| Mochila (abre en Misiones) | I | Y / Triángulo |
+| Mostrar barras de estado | H | Cruceta arriba |
 | Distracción (grapadora) | Q | RB / R1 |
 | Pausa · omitir cinemática (mantener) | Esc | Start / Options |
 | Guardado manual | F5 (en lugar seguro) | Menú de pausa |
 | Monitor de rendimiento | F3 | — |
+
+**Celular, tableta o navegador móvil:** al tocar la pantalla aparecen los controles táctiles: arrastrar en la mitad izquierda para caminar, círculo derecho para apuntar la linterna y botones ACCIÓN, LUZ, CORRER, AGACHAR, LANZAR, II (pausa), PLANO, MOCHILA y ESTADO. Mantener el dedo en la pantalla omite una cinemática.
 
 ## Campaña y finales
 
@@ -42,7 +45,7 @@ Lalo llega en su carro a la universidad casi a medianoche: solo le falta la firm
 
 - **Final A · Cierre de turno:** entrega el reporte y cruza la pluma.
 - **Final B · Liberación:** además lleva la **memoria USB del patio**, el **Sello Roto** (Rectoría) y **50 de cordura o más**. La pantalla de *Decisión Final* muestra qué requisitos cumples.
-- **Derrota:** si el Archivero te alcanza (*expediente cerrado*) o tu cordura llega a 0 (*te conviertes en Eco*). Puedes reintentar desde el guardado; cada intento fallido se cuenta.
+- **Derrota:** si el Archivero te alcanza, te archiva (*expediente cerrado*). Puedes reintentar desde el guardado; cada intento fallido se cuenta. La cordura en 0 no es derrota (GDD 5.3): aumenta la distorsión y cierra el final B hasta que la recuperes.
 - **Puntaje:** final elegido, rapidez, documentos y recuerdos encontrados, monedas, cordura e intentos. Se convierte en una **calificación del turno** de 5.0 a 10.0 y se guarda el mejor puntaje.
 
 ## Estructura del repositorio

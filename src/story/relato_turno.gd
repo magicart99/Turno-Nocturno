@@ -8,9 +8,7 @@ var espera := 6.0
 var cola: Array[String] = []
 var ultima_etapa := 0
 var nombre: Label
-var voz := ""
 var escritura := 0.0
-var silaba := 0.0
 const COLORES := {
 	"lalo": Color("8fc3ff"), "chuy": Color("f2c374"), "prefecta": Color("c8a4ff"),
 	"talleres": Color("9fe0b0"), "computo": Color("8ff0f0"), "archivero": Color("ff6a5a"),
@@ -96,17 +94,10 @@ func _process(delta: float) -> void:
 			for linea in LINEAS_ETAPA[etapa]: decir(linea)
 	if restante <= 0 and not cola.is_empty():
 		mostrar_linea(cola.pop_front())
-	# Máquina de escribir con voz de murmullo: cada vocal suena con la voz de quien habla.
+	# Máquina de escribir (sin voces): el texto aparece letra por letra.
 	if texto.visible_characters >= 0 and texto.visible_characters < texto.get_total_character_count():
 		escritura += delta * 46.0
-		silaba -= delta
-		while texto.visible_characters < mini(int(escritura), texto.get_total_character_count()):
-			var letra: String = texto.text[texto.visible_characters].to_lower()
-			texto.visible_characters += 1
-			if voz != "" and silaba <= 0.0 and letra in ["a", "e", "i", "o", "u", "á", "é", "í", "ó", "ú"]:
-				silaba = 0.08
-				var vocal: String = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u"}.get(letra, letra)
-				escuela.sonidos.reproducir("voz_%s_%s" % [voz, vocal], -17.0, randf_range(0.93, 1.07))
+		texto.visible_characters = mini(int(escritura), texto.get_total_character_count())
 
 func mostrar_linea(linea: String) -> void:
 	# «QUIEN · texto»: el nombre va en color y el texto se escribe letra por letra.
@@ -118,8 +109,7 @@ func mostrar_linea(linea: String) -> void:
 	texto.text = partes[1] if partes.size() == 2 else linea
 	texto.visible_characters = 0
 	escritura = 0.0
-	voz = _clave_voz(quien)
-	restante = 4.0 + texto.text.length() * 0.045
+	restante = 3.0 + texto.text.length() * 0.035
 	fondo.modulate.a = 0
 	create_tween().tween_property(fondo, "modulate:a", 1.0, .35)
 	fondo.show()

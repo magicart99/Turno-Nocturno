@@ -94,7 +94,7 @@ func _ready() -> void:
 	texto_consejo.add_theme_color_override("font_color", Color("d9efe4"))
 	consejo.add_child(texto_consejo)
 	consejo.modulate.a = 0.0
-	consejo.position = Vector2(340, 530)
+	consejo.position = Vector2(340, 640)
 	raiz.add_child(consejo)
 	ayuda = etiqueta(raiz, Vector2(34, 600), 19, Color("eee9d9"))
 	ayuda.size = Vector2(1200,110)
@@ -151,6 +151,56 @@ func _ready() -> void:
 	pie.text = "EL ÚLTIMO CUATRIMESTRE    •    ARCHIVO GENERAL    •    Audífonos recomendados"
 	rec = etiqueta(panel, Vector2(1010, 48), 16, Color("d65a4a"))
 
+## Pantalla limpia: las barras de estado se abren con H / cruceta arriba (o el botón táctil)
+## y aparecen solas unos segundos cuando algo importante cambia. Objetivo y mensajes se desvanecen.
+var estado_fijo := false
+var estado_temporal := 0.0
+var objetivo_temporal := 0.0
+var mensaje_temporal := 0.0
+var ultimo_mensaje := ""
+var accion_en_curso := false
+var cordura_previa := 100.0
+var monedas_previas := 0
+var alerta_espera := 0.0
+
+func alternar_estado() -> void:
+	estado_fijo = not estado_fijo
+	escuela.sonidos.efecto("papel", Vector2.INF, -20)
+
+func mostrar_estado(segundos: float = 3.5) -> void:
+	estado_temporal = maxf(estado_temporal, segundos)
+
+func estado_visible() -> bool:
+	return estado_fijo or estado_temporal > 0.0
+
+func avisar_mensaje(mensaje: String) -> void:
+	if mensaje != ultimo_mensaje:
+		ultimo_mensaje = mensaje
+		mensaje_temporal = 4.5 if mensaje != "" else 0.0
+
+func _actualizar_pantalla_limpia(delta: float) -> void:
+	estado_temporal = maxf(0.0, estado_temporal - delta)
+	objetivo_temporal = maxf(0.0, objetivo_temporal - delta)
+	mensaje_temporal = maxf(0.0, mensaje_temporal - delta)
+	alerta_espera = maxf(0.0, alerta_espera - delta)
+	var j: CharacterBody2D = escuela.jugador
+	# Avisos automáticos: un susto o una detección, una moneda nueva o una reserva en rojo.
+	if j.cordura < cordura_previa - 2.5:
+		mostrar_estado(3.5)
+	cordura_previa = j.cordura if j.cordura < cordura_previa - 2.5 or j.cordura > cordura_previa else cordura_previa
+	if escuela.campana.monedas != monedas_previas:
+		monedas_previas = escuela.campana.monedas
+		mostrar_estado(2.5)
+	if alerta_espera <= 0.0 and (j.cordura < 25 or j.energia < 25 or escuela.campana.bateria < 25):
+		alerta_espera = 20.0
+		mostrar_estado(3.0)
+	var ver_estado: bool = estado_visible()
+	var ver_objetivo: bool = ver_estado or objetivo_temporal > 0.0 or escuela.campana.gracia_activa()
+	var ver_ayuda: bool = accion_en_curso or mensaje_temporal > 0.0
+	hud_estado.modulate.a = move_toward(hud_estado.modulate.a, 1.0 if ver_estado else 0.0, delta * 5.0)
+	hud.modulate.a = move_toward(hud.modulate.a, 1.0 if ver_objetivo else 0.0, delta * 4.0)
+	ayuda.modulate.a = move_toward(ayuda.modulate.a, 1.0 if ver_ayuda else 0.0, delta * (6.0 if ver_ayuda else 1.5))
+
 func _process(delta: float) -> void:
 	# La barra de sigilo y la línea de texto siguen actualizándose (las pruebas las leen),
 	# pero el panel de estado las sustituye en pantalla.
@@ -161,6 +211,11 @@ func _process(delta: float) -> void:
 	reloj_menu += delta
 	if escuela.jugando and escuela.campana != null:
 		revisar_objetivo()
+		_actualizar_pantalla_limpia(delta)
+	elif menu_actual in ["inventario", "tienda", "mapa", "dialogo", "electricidad"]:
+		# Con la mochila, la tienda o el plano abiertos, el HUD no se asoma por detrás.
+		hud.modulate.a = 0.0
+		ayuda.modulate.a = 0.0
 	if panel.visible:
 		animar_menu()
 
@@ -176,7 +231,7 @@ func revisar_objetivo() -> void:
 func mostrar_consejo(texto: String) -> void:
 	texto_consejo.text = "CONSEJO · " + texto
 	consejo.reset_size()
-	consejo.position = Vector2((1280.0 - consejo.size.x) * 0.5, 530)
+	consejo.position = Vector2((1280.0 - consejo.size.x) * 0.5, 640)
 	if tween_consejo:
 		tween_consejo.kill()
 	consejo.modulate.a = 0.0
@@ -194,7 +249,7 @@ func mostrar_objetivo(texto: String) -> void:
 	aviso_objetivo.modulate.a = 1.0
 	tween_objetivo = create_tween()
 	tween_objetivo.tween_property(aviso_objetivo, "position:x", 34.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween_objetivo.tween_interval(3.8)
+	tween_objetivo.tween_interval(3.0)
 	tween_objetivo.tween_property(aviso_objetivo, "modulate:a", 0.0, 0.8)
 
 func animar_menu() -> void:
@@ -313,12 +368,8 @@ func mostrar(tipo: String) -> void:
 			boton("Menú principal", func(): escuela.solicitar_salida("menu"))
 			boton("Salir", escuela.salir)
 		"muerte":
-			if escuela.motivo_fin == "eco":
-				texto_menu("TE CONVERTISTE\nEN ECO", 53, Color("8fb7c4"))
-				texto_menu("ESTADO: BAJA POR ABANDONO\nLa presión no te mató: te fue apagando.\nCuida tu cordura con café, frituras y descanso en refugios.", 19)
-			else:
-				texto_menu("EXPEDIENTE\nCERRADO", 53, Color("d5826c"))
-				texto_menu("ESTADO: ARCHIVADO\nEl silencio era tu única defensa.", 19)
+			texto_menu("EXPEDIENTE\nCERRADO", 53, Color("d5826c"))
+			texto_menu("ESTADO: ARCHIVADO\nEl Archivero te alcanzó. El silencio era tu única defensa.", 19)
 			texto_menu("Intentos fallidos en este turno: %d" % escuela.intentos, 16, Color("f4cb72"))
 			primero = boton("Reintentar desde el guardado", escuela.cargar, not escuela.Guardado.leer().is_empty())
 			boton("Nuevo intento", func(): escuela.reiniciar("nuevo"))
@@ -345,7 +396,7 @@ func mostrar(tipo: String) -> void:
 			boton("Salir sin guardar este avance", escuela.confirmar_salida)
 		"opciones":
 			texto_menu("CONTROLES", 35)
-			texto_menu("WASD / flechas · Caminar     Shift · Correr\nRatón · Apuntar     E · Interactuar\nF · Linterna   Q · Distracción   I · Mochila   Tab/M · Mapa\nEsc · Pausa     F5 · Guardar en lugar seguro\n\nMando: stick izquierdo · Caminar / Menús\nStick derecho · Apuntar     Cruceta · Menús\nA / Cruz · Aceptar     B / Círculo · Agacharse / Volver\nX / Cuadrado · Linterna     LB / L1 · Correr\nY / Triángulo · Mochila     RB / R1 · Distracción\nStart · Pausa   LT / RT / V · Plano grande   C / Ctrl · Sigilo", 16)
+			texto_menu("WASD / flechas · Caminar     Shift · Correr\nRatón · Apuntar     E · Interactuar\nF · Linterna   Q · Distracción   I · Mochila   Tab/M · Mapa\nEsc · Pausa     H · Estado     F5 · Guardar en lugar seguro\n\nMando: stick izquierdo · Caminar / Menús\nStick derecho · Apuntar     Cruceta · Menús\nA / Cruz · Aceptar     B / Círculo · Agacharse / Volver\nX / Cuadrado · Linterna     LB / L1 · Correr\nY / Triángulo · Mochila     RB / R1 · Distracción\nStart · Pausa   Cruceta arriba · Estado   LT / RT / V · Plano grande   C / Ctrl · Sigilo", 16)
 			var vibrar := CheckButton.new()
 			vibrar.text = "Vibración de latidos"
 			vibrar.button_pressed = Controles.vibracion
@@ -415,6 +466,7 @@ func jugar() -> void:
 	subtitulo.show()
 
 func anunciar(titulo: String, detalle: String) -> void:
+	objetivo_temporal = 6.0
 	aviso.show()
 	subtitulo.show()
 	if tween_aviso:
@@ -426,7 +478,7 @@ func anunciar(titulo: String, detalle: String) -> void:
 	tween_aviso = create_tween()
 	tween_aviso.tween_property(aviso, "modulate:a", 1.0, 0.5)
 	tween_aviso.parallel().tween_property(subtitulo, "modulate:a", 1.0, 0.5)
-	tween_aviso.tween_interval(3.0)
+	tween_aviso.tween_interval(2.4)
 	tween_aviso.tween_property(aviso, "modulate:a", 0.0, 1.0)
 	tween_aviso.parallel().tween_property(subtitulo, "modulate:a", 0.0, 1.0)
 

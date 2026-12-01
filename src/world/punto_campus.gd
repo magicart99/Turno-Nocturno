@@ -31,9 +31,8 @@ func _ready() -> void:
 			if hijo is Sprite2D:
 				hijo.texture = preload("res://assets/sprites/cafeteria/pixel/estante.png")
 				hijo.scale = Vector2.ONE
-		var contacto := preload("res://src/world/contacto_productos.gd").new()
-		contacto.position.y = 25
-		add_child(contacto)
+		# La tienda solo se abre con el botón de interactuar (no al pasar junto al mostrador).
+		titulo = "Comprar en la cafetería"
 	if clave == "archivo_enterrado":
 		for hijo in get_children():
 			if hijo is CanvasItem: hijo.hide()

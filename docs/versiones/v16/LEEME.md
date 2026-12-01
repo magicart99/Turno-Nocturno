@@ -1,4 +1,4 @@
-# v16 · Dirección artística, terror e IA
+# v16 · Dirección artística, terror y comportamiento del Archivero
 
 - **Versión semántica:** 0.16.0
 - **Fecha:** 09/11/2026

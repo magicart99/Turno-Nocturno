@@ -55,6 +55,7 @@ func _process(delta: float) -> void:
 	plano.set_process(visible)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
 	var g: Control = escuela.interfaz.guia
+	leyenda.visible = escuela.interfaz.estado_visible()
 	leyenda.text = (g.texto if g.texto != "" else "Explora el campus") + "\n" + ("OCULTO · refugio" if escuela.jugador.oculto else ("RUIDO · reduce el paso" if escuela.jugador.ruido > .6 else "V / gatillos: plano completo"))
 	queue_redraw()
 func _draw() -> void:

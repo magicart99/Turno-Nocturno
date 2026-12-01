@@ -21,6 +21,6 @@ Cada carpeta resume una versión: objetivo, cambios, fallas detectadas, correcci
 | [v13](v13/LEEME.md) | 0.13.0 | 19/10/2026 | Alan, Juan Pablo | Campaña de cuatro etapas (referencia del GDD) | `tests/probar_mejoras_v13.gd` |
 | [v14](v14/LEEME.md) | 0.14.0 | 26/10/2026 | Juan Pablo, Alan, Alejandro | Atmósfera, historia y tablero | `tests/probar_mejoras_v14.gd` |
 | [v15](v15/LEEME.md) | 0.15.0 | 02/11/2026 | Gerardo, Alan | Interfaz, misiones y lugares | `tests/probar_menu_video.gd` |
-| [v16](v16/LEEME.md) | 0.16.0 | 09/11/2026 | Gerardo, Alan | Dirección artística, terror e IA | `tests/probar_mejoras_v16.gd` |
+| [v16](v16/LEEME.md) | 0.16.0 | 09/11/2026 | Gerardo, Alan | Dirección artística, terror y comportamiento del Archivero | `tests/probar_mejoras_v16.gd` |
 | [v17](v17/LEEME.md) | 0.17.0 | 16/11/2026 | Alan, Gerardo, Alejandro | Salones, HUD y funciones del plan de trabajo | `tests/probar_mejoras_v17.gd` |
 | [v18](v18/LEEME.md) | 1.0.0 | 27/11/2026 | Todo el equipo | Versión Master: cinemáticas, finales y liberación | `tests/probar_v18_cinematicas.gd` |

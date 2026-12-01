@@ -13,7 +13,7 @@
   ✔ probar_mejoras_v17 (17 comprobaciones)
   ✔ probar_tension_v5 (25 comprobaciones)
   ✔ probar_menu_video (9 comprobaciones)
-  ✔ probar_v18_cinematicas (40 comprobaciones)
+  ✔ probar_v18_cinematicas (49 comprobaciones)
 Resultado: 0 fallos de 15 grupos · reporte en build/reportes/pruebas.xml
 
 [exited with code 0]

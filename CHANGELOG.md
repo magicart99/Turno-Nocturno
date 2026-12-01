@@ -2,11 +2,21 @@
 
 Formato basado en *Keep a Changelog*; versiones con SemVer. La etiqueta de Git correspondiente es `v<versión>`.
 
+## [1.0.1] · 01/12/2026 · Ajustes de revisión
+
+### Agregado / cambiado
+- Controles táctiles para móviles; mochila con Misiones como vista principal; barras de estado bajo demanda (H / cruceta arriba).
+- Tienda con botón de interactuar y productos genéricos; monedas con arte nuevo y reubicadas.
+- Cordura en 0 sin derrota (GDD 5.3); diálogos sin voces.
+
+### Corregido
+- Tienda que se abría por contacto; consejos encimados con diálogos; HUD visible detrás de los menús.
+
 ## [1.0.0] · 27/11/2026 · Versión Master: cinemáticas, finales y liberación
 
 ### Agregado / cambiado
 - Cinemática inicial: Lalo llega en su carro a entregar la hoja de no adeudo; Don Chuy en la pluma; sala de espera; reloj 00:00; apagón en ola y primera aparición del Archivero.
-- Cinemática por nivel (N1 primer encuentro, N2 patio, N3 servicios, N4 estacionamiento) con barras de cine, rótulos y subtítulos con voz.
+- Cinemática por nivel (N1 primer encuentro, N2 patio, N3 servicios, N4 estacionamiento) con barras de cine, rótulos y subtítulos.
 - Pantalla de Decisión Final con requisitos de cada final; finales A y B con amanecer, acta de egreso y créditos.
 - Puntaje, calificación del turno e intentos; mejor puntaje persistente.
 - Sacudida de cámara por trauma, iluminación dinámica y parpadeos; tipografías Special Elite y VT323.
@@ -32,7 +42,7 @@ Formato basado en *Keep a Changelog*; versiones con SemVer. La etiqueta de Git c
 - Conversión a flotante y tipado explícito.
 - Haz recortado antes de triangular.
 
-## [0.16.0] · 09/11/2026 · Dirección artística, terror e IA
+## [0.16.0] · 09/11/2026 · Dirección artística, terror y comportamiento del Archivero
 
 ### Agregado / cambiado
 - Muros con cara visible, suelos con humedad, haz volumétrico.

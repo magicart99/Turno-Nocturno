@@ -70,8 +70,7 @@ func _ready() -> void:
 	for r in TERCEROS:
 		_linea(r[0] + "  —  " + r[1], F_TEXTO, 17, Color("aeb9bb"))
 	_espacio(20)
-	_linea("Sprites, escenarios, cinemáticas en motor, síntesis de audio y código: equipo Turno Nocturno.", F_TEXTO, 16, Color("8fa3a8"))
-	_linea("Las marcas de productos de la cafetería pertenecen a sus titulares; se usan como referencia cultural.", F_TEXTO, 15, Color("6f8085"))
+	_linea("Sprites, personajes, escenarios, íconos, cinemáticas, síntesis de audio y código: creación propia del equipo Turno Nocturno.", F_TEXTO, 16, Color("8fa3a8"))
 	_espacio(80)
 	_linea("Gracias por cerrar tu turno.", F_TITULO, 30, Color("efe6d2"))
 	_linea("Nadie se queda atrás.", F_TITULO, 20, Color("6fd0b4"))

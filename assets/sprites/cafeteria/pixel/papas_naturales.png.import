@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4r1yiqfno24y"
-path="res://.godot/imported/adobadas.png-98416f3b01fd8cfd6c9d44f214c523ac.ctex"
+uid="uid://dlq4c76xtdxdo"
+path="res://.godot/imported/papas_naturales.png-934ac16426257a35b7bbd2f6a91f1938.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cafeteria/pixel/adobadas.png"
-dest_files=["res://.godot/imported/adobadas.png-98416f3b01fd8cfd6c9d44f214c523ac.ctex"]
+source_file="res://assets/sprites/cafeteria/pixel/papas_naturales.png"
+dest_files=["res://.godot/imported/papas_naturales.png-934ac16426257a35b7bbd2f6a91f1938.ctex"]
 
 [params]
 

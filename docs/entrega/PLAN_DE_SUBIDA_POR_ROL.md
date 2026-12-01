@@ -98,7 +98,7 @@ git add assets/audio/*.wav* assets/audio/v11 && git commit -m "asset: efectos y 
 ```
 
 ```bash
-git add assets/audio/sintetizados && git commit -m "asset: sonidos de cinemáticas, voces de murmullo y música de intro y final"
+git add assets/audio/sintetizados && git commit -m "asset: sonidos de cinemáticas y música de intro y final"
 ```
 
 ```bash
@@ -146,7 +146,7 @@ git add project.godot src/core && git commit -m "feat: núcleo del juego, guarda
 ```
 
 ```bash
-git add src/player src/enemies && git commit -m "feat: Lalo con sigilo y cordura; IA del Archivero con velocidades por nivel"
+git add src/player src/enemies && git commit -m "feat: Lalo con sigilo y cordura; comportamiento del Archivero con velocidades por nivel"
 ```
 
 ```bash

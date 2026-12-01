@@ -27,8 +27,7 @@ OK: Nivel 4 usa la tabla de velocidades
 OK: Correr (205 px/s) siempre supera la persecución
 OK: Audio con respaldo: cine_auto_motor
 OK: Audio con respaldo: musica_intro
-OK: Audio con respaldo: voz_chuy_a
-OK: Audio con respaldo: voz_archivero_u
+OK: Audio con respaldo: cine_campanada
 OK: Audio con respaldo: final_amanecer
 OK: Sin archivo propio se usa el respaldo
 OK: Guía de espacios de audio presente
@@ -38,4 +37,14 @@ OK: Autoload Monitor registrado
 OK: Registro JSON Lines creado en user://logs
 OK: Métricas de FPS, RAM y % a 60 FPS disponibles
 OK: Versión semántica declarada en project.godot
+OK: Las barras de estado no ocupan la pantalla por defecto
+OK: H / cruceta arriba muestra las barras de estado
+OK: Acciones de estado y apuntado táctil registradas
+OK: Controles táctiles con stick y nueve botones
+OK: Productos de la cafetería sin marcas comerciales
+OK: La tienda ya no se abre por contacto
+OK: Sin voces de personajes
+OK: Ninguna moneda en el estacionamiento ni junto a la caseta
+OK: El botón de interactuar abre la tienda
+OK: Cordura en cero no es derrota (GDD 5.3)
 RESULTADO: 0 fallos

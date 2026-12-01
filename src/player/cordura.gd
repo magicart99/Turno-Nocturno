@@ -39,6 +39,7 @@ void fragment(){
 }'''
 	var material_fx := ShaderMaterial.new();material_fx.shader=shader; pantalla.material=material_fx
 	capa.add_child(pantalla);pantalla.hide()
+var aviso_vacia := false
 func presenciar(segundos: float=20.0) -> void:
 	vision=maxf(vision,segundos)
 func luz_segura() -> bool:
@@ -71,8 +72,14 @@ func _process(delta: float) -> void:
 	if reloj_luz<=0:
 		reloj_luz=.25;a_oscuras=not luz_segura()
 	avanzar(delta,a_oscuras)
-	if escuela.jugando and escuela.jugador.cordura <= 0.0:
-		escuela.convertir_en_eco()
+	# GDD 5.3: llegar a cero no es derrota automática; solo la captura archiva a Lalo.
+	# Con cordura vacía la distorsión es máxima y el final de liberación queda fuera de alcance.
+	if escuela.jugador.cordura <= 0.0 and not aviso_vacia:
+		aviso_vacia = true
+		escuela.jugador.mensaje = "Tu cordura se agotó. Come algo o descansa en un punto seguro."
+		escuela.anunciar("CORDURA AGOTADA", "No te detiene, pero sin 50 de cordura Don Chuy no podrá liberar a los Ecos.")
+	elif escuela.jugador.cordura > 10.0:
+		aviso_vacia = false
 	tiempo_visual+=delta
 	pantalla.material.set_shader_parameter("intensidad",clampf((100-escuela.jugador.cordura)/100,0,1))
 	pantalla.material.set_shader_parameter("reloj",tiempo_visual)

@@ -19,7 +19,16 @@ var pagina := 0
 var seleccion := ""
 var objetos: Array[String]=[]
 var cantidades: Dictionary={}
-var panel_misiones: PanelContainer
+var panel_misiones: Control
+var inicio_objetos := 0
+var nodos_objetos: Array[Node] = []
+var pestanas: Dictionary = {}
+var vista := "objetos"
+var pie: Label
+var detalle_nivel: VBoxContainer
+var tarjetas_nivel: Array[Button] = []
+const COLOR_ORO := Color("d5b478")
+const COLOR_OK := Color("7fd6a8")
 const CATALOGO = {
  "Memoria USB del patio":["usb.png","EVIDENCIA","Desenterrada en el patio. Muéstrala a la Prefecta y después entrégala al de Talleres, en oficinas."],
  "Nota de la banca":["objetos/nota_banca.png","EVIDENCIA","Prueba que había alumnos dentro cuando cerraron. Entrégala a la Prefecta."],
@@ -73,6 +82,7 @@ func _ready() -> void:
 	label("CAFETERÍA" if tienda else "MOCHILA",Vector2(60,58),42)
 	saldo = label("",Vector2(60,108),18)
 	saldo.modulate=Color("9bb2b5")
+	inicio_objetos = raiz.get_child_count()
 	var panel:=Panel.new();panel.position=Vector2(850,155);panel.size=Vector2(370,465)
 	panel.add_theme_stylebox_override("panel",estilo(Color("101a24"),Color("3b5358")));raiz.add_child(panel)
 	rejilla=GridContainer.new();rejilla.columns=4;rejilla.position=Vector2(60,165)
@@ -86,12 +96,14 @@ func _ready() -> void:
 	pagina_texto=label("",Vector2(235,644),18)
 	boton("Siguiente ›",Vector2(385,635),Vector2(145,42),func(): cambiar(1))
 	if not tienda:
-		boton("Testimonios",Vector2(548,635),Vector2(148,42),diario)
-		boton("Misiones",Vector2(704,635),Vector2(140,42),misiones)
 		descartar = boton("Descartar unidad",Vector2(875,602),Vector2(320,30),descartar_unidad)
+	for i in range(inicio_objetos, raiz.get_child_count()): nodos_objetos.append(raiz.get_child(i))
 	boton("Cerrar · Y / I / B",Vector2(875,635),Vector2(320,42),escuela.continuar)
-	label("Cruceta / stick: elegir · A / Enter: seleccionar · Confirma con el botón de compra" if tienda else "Cruceta / stick: elegir · A / Enter: examinar · Los objetos de misión se conservan",Vector2(60,690),15).modulate=Color("9bb2b5")
+	pie=label("Cruceta / stick: elegir · A / Enter: seleccionar · Confirma con el botón de compra" if tienda else "",Vector2(60,690),15)
+	pie.modulate=Color("9bb2b5")
+	if not tienda: crear_pestanas()
 	actualizar()
+	if not tienda: mostrar_vista("misiones")
 	raiz.modulate.a=0;create_tween().tween_property(raiz,"modulate:a",1,.18)
 	# Entrada: la rejilla se desliza y la imagen del objeto flota suavemente.
 	rejilla.position.x=30;create_tween().tween_property(rejilla,"position:x",60.0,.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -127,7 +139,11 @@ func actualizar() -> void:
 		icono.pivot_offset=Vector2(44,40)
 		b.focus_entered.connect(func(): resaltar(icono,true));b.focus_exited.connect(func(): resaltar(icono,false))
 		b.mouse_entered.connect(func(): resaltar(icono,true));b.mouse_exited.connect(func(): resaltar(icono,false))
-	if rejilla.get_child_count()>0:call_deferred("enfocar_seguro",rejilla.get_child(0));seleccionar(objetos[pagina*12])
+	if rejilla.get_child_count()>0:
+		if vista != "misiones": call_deferred("enfocar_seguro",rejilla.get_child(0))
+		var previa := vista
+		seleccionar(objetos[pagina*12])
+		if previa == "misiones" and not tienda: mostrar_vista("misiones")
 func color_categoria(categoria: String) -> Color:
 	if categoria.begins_with("EVIDENCIA") or categoria.begins_with("MISIÓN"): return Color("d5b478")
 	if categoria.begins_with("CONSUMIBLE") or categoria.begins_with("RECUPERACIÓN"): return Color("7fd6a8")
@@ -139,35 +155,186 @@ func resaltar(icono: TextureRect, activo: bool) -> void:
 	var t:=icono.create_tween()
 	t.tween_property(icono,"scale",Vector2.ONE*(1.14 if activo else 1.0),.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func cerrar_misiones() -> void:
-	if is_instance_valid(panel_misiones): panel_misiones.queue_free()
-	panel_misiones=null
+	if vista == "misiones": mostrar_vista("objetos")
+
+## Botón «Misiones» heredado: alterna entre misiones y objetos.
 func misiones() -> void:
+	mostrar_vista("objetos" if vista == "misiones" else "misiones")
+
+func crear_pestanas() -> void:
+	var x := 520.0
+	for datos_pestana in [["misiones", "MISIONES"], ["objetos", "OBJETOS"], ["testimonios", "TESTIMONIOS"]]:
+		var clave: String = datos_pestana[0]
+		var b := boton(datos_pestana[1], Vector2(x, 62), Vector2(200, 46), func(): mostrar_vista(clave))
+		b.add_theme_font_override("font", preload("res://assets/fuentes/Rajdhani-SemiBold.ttf"))
+		b.add_theme_font_size_override("font_size", 20)
+		pestanas[clave] = b
+		x += 212.0
+
+func mostrar_vista(nueva: String) -> void:
+	if tienda: return
+	vista = nueva
+	for clave in pestanas:
+		var activa: bool = clave == nueva
+		var b: Button = pestanas[clave]
+		b.add_theme_stylebox_override("normal", estilo(Color("2a3a3a") if activa else Color("121e26"), COLOR_ORO if activa else Color("3b5358")))
+		b.add_theme_color_override("font_color", COLOR_ORO if activa else Color("9bb2b5"))
+	for n in nodos_objetos:
+		if is_instance_valid(n): n.visible = nueva != "misiones"
 	if is_instance_valid(panel_misiones):
-		cerrar_misiones()
-		if rejilla.get_child_count()>0: rejilla.get_child(0).grab_focus()
-		return
-	panel_misiones=PanelContainer.new();panel_misiones.position=Vector2(60,150);panel_misiones.size=Vector2(770,470)
-	panel_misiones.add_theme_stylebox_override("panel",estilo(Color("0d1820"),Color("d5b478")))
-	var texto:=RichTextLabel.new();texto.bbcode_enabled=true;texto.scroll_active=true
-	texto.custom_minimum_size=Vector2(740,440);texto.add_theme_font_size_override("normal_font_size",16)
-	var bb:=""
-	for nivel in escuela.campana.lista_misiones():
-		var tareas: Array=nivel[1]
-		var hechas:=0
-		for tarea in tareas:
-			if tarea[1]: hechas+=1
-		bb+="[color=#d5b478]%s   %d / %d[/color]\n"%[nivel[0],hechas,tareas.size()]
-		for tarea in tareas:
-			bb+=("[color=#7fd6a8]   [lb]X[rb]  %s[/color]\n" if tarea[1] else "[color=#c9d6d4]   [lb]  [rb]  %s[/color]\n")%tarea[0]
-		bb+="\n"
-	texto.text=bb
-	panel_misiones.add_child(texto);raiz.add_child(panel_misiones)
-	panel_misiones.modulate.a=0;create_tween().tween_property(panel_misiones,"modulate:a",1.0,.2)
-	nombre.text="MISIONES";imagen.texture=preload("res://assets/sprites/expediente.png")
-	detalle.text="Objetivo actual:\n"+escuela.campana.objetivo();seleccion=""
-	usar.text="Volver a objetos";usar.grab_focus()
+		panel_misiones.queue_free()
+		panel_misiones = null
+	if nueva == "misiones":
+		pie.text = "↑ ↓ / stick: nivel · ← → / LB RB: pestañas · Las metas opcionales abren el Final B"
+		construir_misiones()
+	else:
+		pie.text = "Cruceta / stick: elegir · A / Enter: examinar · Los objetos de misión se conservan"
+		if nueva == "testimonios": diario()
+		elif rejilla.get_child_count() > 0: call_deferred("enfocar_seguro", rejilla.get_child(0))
+
+func construir_misiones() -> void:
+	var c: Node = escuela.campana
+	var niveles: Array = c.lista_misiones()
+	panel_misiones = Control.new()
+	panel_misiones.position = Vector2(60, 150)
+	panel_misiones.size = Vector2(1160, 470)
+	raiz.add_child(panel_misiones)
+	tarjetas_nivel.clear()
+	var actual: int = clampi(c.etapa - 1, 0, 3)
+	for i in range(niveles.size()):
+		var nivel: Array = niveles[i]
+		var tareas: Array = nivel[1]
+		var hechas := 0
+		for t in tareas:
+			if t[1]: hechas += 1
+		var completo := hechas == tareas.size()
+		var tarjeta := Button.new()
+		tarjeta.position = Vector2(0, i * 92)
+		tarjeta.size = Vector2(420, 82)
+		tarjeta.clip_contents = true
+		var color: Color = COLOR_OK if completo else (COLOR_ORO if i == actual else Color("6f8790"))
+		tarjeta.add_theme_stylebox_override("normal", estilo(Color("101c24"), color.darkened(0.35)))
+		tarjeta.add_theme_stylebox_override("focus", estilo(Color("1d2e35"), color))
+		tarjeta.add_theme_stylebox_override("hover", estilo(Color("1d2e35"), color))
+		panel_misiones.add_child(tarjeta)
+		var titulo := Label.new()
+		titulo.text = str(nivel[0])
+		titulo.position = Vector2(16, 8)
+		titulo.add_theme_font_override("font", preload("res://assets/fuentes/Rajdhani-SemiBold.ttf"))
+		titulo.add_theme_font_size_override("font_size", 19)
+		titulo.add_theme_color_override("font_color", color)
+		titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tarjeta.add_child(titulo)
+		var estado := Label.new()
+		estado.text = ("COMPLETO" if completo else ("EN CURSO" if i == actual else ("OPCIONAL" if i == 4 else "PENDIENTE"))) + "   %d / %d" % [hechas, tareas.size()]
+		estado.position = Vector2(16, 36)
+		estado.add_theme_font_size_override("font_size", 14)
+		estado.add_theme_color_override("font_color", Color("a9bdc0"))
+		estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tarjeta.add_child(estado)
+		var barra := ProgressBar.new()
+		barra.position = Vector2(16, 62)
+		barra.size = Vector2(388, 8)
+		barra.show_percentage = false
+		barra.max_value = tareas.size()
+		barra.value = 0
+		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fondo_barra := StyleBoxFlat.new(); fondo_barra.bg_color = Color("1b2a31"); fondo_barra.set_corner_radius_all(4)
+		var lleno := StyleBoxFlat.new(); lleno.bg_color = color; lleno.set_corner_radius_all(4)
+		barra.add_theme_stylebox_override("background", fondo_barra)
+		barra.add_theme_stylebox_override("fill", lleno)
+		tarjeta.add_child(barra)
+		# La barra se llena al abrir: el progreso se siente, no solo se lee.
+		var t := barra.create_tween()
+		t.tween_interval(0.05 * i)
+		t.tween_property(barra, "value", float(hechas), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var indice: int = i
+		tarjeta.focus_entered.connect(func(): detallar_nivel(indice))
+		tarjeta.mouse_entered.connect(func(): tarjeta.grab_focus())
+		tarjeta.pressed.connect(func(): detallar_nivel(indice))
+		tarjetas_nivel.append(tarjeta)
+		tarjeta.modulate.a = 0.0
+		tarjeta.create_tween().tween_property(tarjeta, "modulate:a", 1.0, 0.25).set_delay(0.04 * i)
+	var marco := Panel.new()
+	marco.position = Vector2(440, 0)
+	marco.size = Vector2(720, 452)
+	marco.add_theme_stylebox_override("panel", estilo(Color("0d1820"), Color("3b5358")))
+	marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_misiones.add_child(marco)
+	detalle_nivel = VBoxContainer.new()
+	detalle_nivel.position = Vector2(468, 22)
+	detalle_nivel.size = Vector2(664, 410)
+	detalle_nivel.add_theme_constant_override("separation", 10)
+	panel_misiones.add_child(detalle_nivel)
+	call_deferred("enfocar_seguro", tarjetas_nivel[actual])
+	detallar_nivel(actual)
+
+func detallar_nivel(indice: int) -> void:
+	if not is_instance_valid(detalle_nivel): return
+	for n in detalle_nivel.get_children(): n.queue_free()
+	var c: Node = escuela.campana
+	var nivel: Array = c.lista_misiones()[indice]
+	var cab := Label.new()
+	cab.text = str(nivel[0])
+	cab.add_theme_font_override("font", preload("res://assets/fuentes/SpecialElite-Regular.ttf"))
+	cab.add_theme_font_size_override("font_size", 26)
+	cab.add_theme_color_override("font_color", Color("efe6d2"))
+	detalle_nivel.add_child(cab)
+	if indice == clampi(c.etapa - 1, 0, 3):
+		var objetivo := PanelContainer.new()
+		var e := estilo(Color("2b2416"), COLOR_ORO); e.border_width_left = 4
+		objetivo.add_theme_stylebox_override("panel", e)
+		var texto_obj := Label.new()
+		texto_obj.text = "OBJETIVO ACTUAL\n" + c.objetivo()
+		texto_obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		texto_obj.custom_minimum_size = Vector2(620, 0)
+		texto_obj.add_theme_font_size_override("font_size", 17)
+		texto_obj.add_theme_color_override("font_color", Color("f2e6c8"))
+		objetivo.add_child(texto_obj)
+		detalle_nivel.add_child(objetivo)
+	var siguiente_marcada := false
+	var tareas: Array = nivel[1]
+	for i in range(tareas.size()):
+		var tarea: Array = tareas[i]
+		var fila := Label.new()
+		var es_siguiente: bool = not tarea[1] and not siguiente_marcada
+		if es_siguiente: siguiente_marcada = true
+		fila.text = ("✔   " if tarea[1] else ("▸   " if es_siguiente else "○   ")) + str(tarea[0])
+		fila.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fila.custom_minimum_size = Vector2(640, 0)
+		fila.add_theme_font_size_override("font_size", 19)
+		fila.add_theme_color_override("font_color", COLOR_OK if tarea[1] else (COLOR_ORO if es_siguiente else Color("c9d6d4")))
+		detalle_nivel.add_child(fila)
+		fila.modulate.a = 0.0
+		var t := fila.create_tween()
+		t.tween_interval(0.035 * i)
+		t.tween_property(fila, "modulate:a", 1.0, 0.18)
+		if es_siguiente:
+			var pulso := fila.create_tween().set_loops()
+			pulso.tween_property(fila, "self_modulate:a", 0.55, 0.7).set_delay(0.4)
+			pulso.tween_property(fila, "self_modulate:a", 1.0, 0.7)
+	if indice == 4:
+		var nota := Label.new()
+		nota.text = "\nDon Chuy solo ofrecerá liberar a los Ecos si llegas con la USB del patio, el Sello Roto y 50 de cordura o más."
+		nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nota.custom_minimum_size = Vector2(640, 0)
+		nota.add_theme_font_size_override("font_size", 15)
+		nota.add_theme_color_override("font_color", Color("8fb7c4"))
+		detalle_nivel.add_child(nota)
+
+func _unhandled_input(evento: InputEvent) -> void:
+	# LB / RB o ← → sobre una tarjeta cambian de pestaña sin buscar el botón.
+	if tienda or evento.is_echo(): return
+	var orden := ["misiones", "objetos", "testimonios"]
+	var paso := 0
+	if evento.is_action_pressed("correr") or (vista == "misiones" and evento.is_action_pressed("ui_left")): paso = -1
+	elif evento.is_action_pressed("distraer") or (vista == "misiones" and evento.is_action_pressed("ui_right")): paso = 1
+	if paso != 0:
+		mostrar_vista(orden[(orden.find(vista) + paso + 3) % 3])
+		get_viewport().set_input_as_handled()
+
 func seleccionar(item: String) -> void:
-	cerrar_misiones()
+	if vista == "misiones" and not tienda: mostrar_vista("objetos")
 	if is_instance_valid(descartar): descartar.disabled = not Mochila.ocupa(item)
 	if seleccion==item:return
 	if animacion_detalle:animacion_detalle.kill()
@@ -224,7 +391,9 @@ func utilizar() -> void:
 	else:
 		if rejilla.get_child_count()>0:rejilla.get_child(0).grab_focus()
 func diario() -> void:
-	cerrar_misiones()
+	if vista != "testimonios" and not tienda:
+		mostrar_vista("testimonios")
+		return
 	nombre.text="TESTIMONIOS";imagen.texture=preload("res://assets/sprites/expediente.png")
 	var texto: String="Tu expediente fue cerrado sin tu firma. Busca a quienes todavía recuerdan su nombre."
 	if escuela.campana.hechos.get("computo",false):texto="La de Cómputo quedó encerrada. Su memoria USB está enterrada en el patio."
@@ -242,7 +411,7 @@ func diario() -> void:
 	detalle.text=texto;seleccion="";usar.text="Volver a objetos";usar.grab_focus()
 
 func enfocar_seguro(b: Control) -> void:
-	if is_instance_valid(b) and b.is_inside_tree() and not b.is_queued_for_deletion():b.grab_focus()
+	if is_instance_valid(b) and b.is_inside_tree() and not b.is_queued_for_deletion() and b.is_visible_in_tree():b.grab_focus()
 
 func descartar_unidad() -> void:
 	if tienda or not Mochila.ocupa(seleccion): return

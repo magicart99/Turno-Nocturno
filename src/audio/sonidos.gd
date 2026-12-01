@@ -150,7 +150,7 @@ func efecto(nombre: String, posicion: Vector2 = Vector2.INF, db: float = -8.0) -
 		reproductor.position = posicion
 		reproductor.max_distance = 900.0
 		reproductor.attenuation = 0.7
-	reproductor.bus = "Voces" if nombre.begins_with("eco_") or nombre.begins_with("voz_") or nombre in ["susurro", "murmullo", "grito"] else "SFX"
+	reproductor.bus = "Voces" if nombre.begins_with("eco_") or nombre in ["susurro", "murmullo", "grito"] else "SFX"
 	if nombre == "goteo": reproductor.bus = "Ambiente"
 	reproductor.stream = recursos[nombre]
 	var tipo := "grass" if nombre == "paso_exterior" else "concrete"
@@ -178,7 +178,7 @@ func reproducir(nombre: String, db: float = -8.0, tono: float = 1.0, nodo: Node 
 	reproductor.stream = recursos[nombre]
 	reproductor.volume_db = db
 	reproductor.pitch_scale = tono
-	reproductor.bus = "Voces" if nombre.begins_with("voz_") else "SFX"
+	reproductor.bus = "SFX"
 	if nodo == null:
 		add_child(reproductor)
 	else:

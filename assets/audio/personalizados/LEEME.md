@@ -38,12 +38,6 @@ Para la música en bucle (`musica_*`, `ambiente`, `tension`, `ambiente_*`) se re
 | `tension.ogg` | Capa que sube cuando el Archivero se acerca | `cc0/ambient_horror.ogg` |
 | `ambiente_pasillo.ogg`, `ambiente_cafeteria.ogg`, `ambiente_banos.ogg`, `ambiente_exterior.ogg` | Ambiente por zona | `v11/*.wav` |
 
-## Voces de los diálogos (murmullo por vocal)
-
-Cada personaje usa 5 sílabas cortas (0.08–0.15 s): `voz_<personaje>_<vocal>.wav` con vocal `a`, `e`, `i`, `o`, `u`.
-Personajes: `lalo`, `chuy`, `prefecta`, `talleres`, `computo`, `archivero`.
-Ejemplo: `voz_chuy_a.wav`, `voz_chuy_e.wav`, … Graben una «a», «e», «i», «o», «u» breve de cada voz; el juego las reproduce mientras se escribe el texto.
-
 ## Efectos de juego que ya existen y se pueden reemplazar
 
 | Archivo a colocar | Uso | Respaldo actual |

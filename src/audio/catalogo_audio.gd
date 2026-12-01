@@ -30,9 +30,6 @@ const RESPALDOS := {
 	"musica_final": SINTETIZADOS + "musica_final.wav",
 	"musica_creditos": "res://assets/cinematicas/musica_menu.wav",
 }
-## Personajes con voz de murmullo: voz_<personaje>_<vocal>.
-const VOCES := ["lalo", "chuy", "prefecta", "talleres", "computo", "archivero"]
-const VOCALES := ["a", "e", "i", "o", "u"]
 
 
 ## Ruta del archivo personalizado si existe; si no, cadena vacía.
@@ -51,8 +48,6 @@ static func ruta(clave: String) -> String:
 		return propia
 	if RESPALDOS.has(clave):
 		return RESPALDOS[clave]
-	if clave.begins_with("voz_"):
-		return SINTETIZADOS + clave + ".wav"
 	return ""
 
 
@@ -63,12 +58,9 @@ static func cargar(clave: String) -> AudioStream:
 	return load(archivo) as AudioStream
 
 
-## Todas las claves nuevas, incluidas las voces, para precargarlas en sonidos.gd.
+## Todas las claves nuevas, para precargarlas en sonidos.gd.
 static func claves() -> Array[String]:
 	var lista: Array[String] = []
 	for clave in RESPALDOS:
 		lista.append(clave)
-	for voz in VOCES:
-		for vocal in VOCALES:
-			lista.append("voz_%s_%s" % [voz, vocal])
 	return lista

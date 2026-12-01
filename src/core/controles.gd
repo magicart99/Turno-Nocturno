@@ -11,6 +11,8 @@ var desbloqueados: Array = [0]
 
 ## Mejor puntaje histórico del jugador (se guarda con las opciones).
 var mejor_puntaje: int = 0
+## true mientras se juega con los controles táctiles (src/ui/controles_tactiles.gd).
+var tactil := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -34,7 +36,7 @@ func _ready() -> void:
 		var elegido: Variant = opciones.get_value("recompensas", "atuendo", 0)
 		if (elegido is int or elegido is float) and desbloqueados.has(int(elegido)):
 			atuendo = int(elegido)
-	var teclas := {"izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT], "arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "interactuar": [KEY_E], "linterna": [KEY_F], "correr": [KEY_SHIFT], "pausa": [KEY_ESCAPE], "guardar": [KEY_F5], "distraer": [KEY_Q], "mapa": [KEY_TAB, KEY_M], "agacharse": [KEY_C, KEY_CTRL], "minimapa": [KEY_V], "inventario": [KEY_I]}
+	var teclas := {"izquierda": [KEY_A, KEY_LEFT], "derecha": [KEY_D, KEY_RIGHT], "arriba": [KEY_W, KEY_UP], "abajo": [KEY_S, KEY_DOWN], "interactuar": [KEY_E], "linterna": [KEY_F], "correr": [KEY_SHIFT], "pausa": [KEY_ESCAPE], "guardar": [KEY_F5], "distraer": [KEY_Q], "mapa": [KEY_TAB, KEY_M], "agacharse": [KEY_C, KEY_CTRL], "minimapa": [KEY_V], "inventario": [KEY_I], "estado": [KEY_H]}
 	for accion in teclas:
 		if not InputMap.has_action(accion):
 			InputMap.add_action(accion, 0.34)
@@ -42,8 +44,11 @@ func _ready() -> void:
 			var evento := InputEventKey.new()
 			evento.physical_keycode = tecla
 			InputMap.action_add_event(accion, evento)
+	# Stick táctil de apuntado: acciones sin tecla, las activa el VirtualJoystick derecho.
+	for accion in ["apuntar_izquierda", "apuntar_derecha", "apuntar_arriba", "apuntar_abajo"]:
+		if not InputMap.has_action(accion): InputMap.add_action(accion, 0.3)
 	# Device -1 acepta mandos conectados después de iniciar, incluso si no son el ID 0.
-	var botones := {"interactuar": JOY_BUTTON_A, "linterna": JOY_BUTTON_X, "correr": JOY_BUTTON_LEFT_SHOULDER, "pausa": JOY_BUTTON_START, "inventario": JOY_BUTTON_Y, "distraer": JOY_BUTTON_RIGHT_SHOULDER, "mapa": JOY_BUTTON_BACK, "agacharse": JOY_BUTTON_B}
+	var botones := {"interactuar": JOY_BUTTON_A, "linterna": JOY_BUTTON_X, "correr": JOY_BUTTON_LEFT_SHOULDER, "pausa": JOY_BUTTON_START, "inventario": JOY_BUTTON_Y, "distraer": JOY_BUTTON_RIGHT_SHOULDER, "mapa": JOY_BUTTON_BACK, "agacharse": JOY_BUTTON_B, "estado": JOY_BUTTON_DPAD_UP}
 	for accion in botones:
 		var evento := InputEventJoypadButton.new()
 		evento.device = -1

@@ -65,7 +65,7 @@ func intro() -> void:
 	await d.fundido(0.0, 1.6)
 	var viaje := d.tween()
 	viaje.tween_property(auto, "global_position:y", 2880.0, 7.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	d.decir("LALO", "Nomás me falta una firma. Una. Y ya, libre por fin.", "lalo", true)
+	d.decir("LALO", "Nomás me falta una firma. Una. Y ya, libre por fin.", true)
 	await d.seguir(auto, 7.6, Vector2(0, 120))
 	await d.esperar_tween(viaje)
 	escuela.sonidos.reproducir("cine_auto_frenado", -8.0)
@@ -78,11 +78,11 @@ func intro() -> void:
 	lalo.animation = "left"
 	await d.camara_a(Vector2(2640, 2840), 1.25, 2.2)
 	d.caminar(lalo, Vector2(2735, 2880), 70.0)
-	await d.decir("DON CHUY", "¡Joven! Ya van a dar las doce. A esta hora ya no entra nadie.", "chuy")
-	await d.decir("LALO", "Don Chuy, nomás me falta la firma del director en mi hoja de no adeudo. Si no la entrego hoy, me dan de baja.", "lalo")
+	await d.decir("DON CHUY", "¡Joven! Ya van a dar las doce. A esta hora ya no entra nadie.")
+	await d.decir("LALO", "Don Chuy, nomás me falta la firma del director en mi hoja de no adeudo. Si no la entrego hoy, me dan de baja.")
 	await d.mostrar_inserto(Insertos.Hoja.new(), 3.2)
-	await d.decir("DON CHUY", "El licenciado ya se fue… Pásale a Dirección y espéralo en la sala. Pero a las doce cierro y ya no abro.", "chuy")
-	await d.decir("DON CHUY", "Y otra cosa, mijo: después de las doce, aquí nadie sale sin cerrar su turno.", "chuy")
+	await d.decir("DON CHUY", "El licenciado ya se fue… Pásale a Dirección y espéralo en la sala. Pero a las doce cierro y ya no abro.")
+	await d.decir("DON CHUY", "Y otra cosa, mijo: después de las doce, aquí nadie sale sin cerrar su turno.")
 	var pluma: Node2D = escuela.campana.exterior.get_node_or_null("PlumaSalida/Visual") if is_instance_valid(escuela.campana.exterior) else null
 	if pluma != null:
 		escuela.sonidos.reproducir("cine_pluma", -8.0)
@@ -118,7 +118,7 @@ func intro() -> void:
 	await d.rotulo("23:52", "Sala de espera · Dirección escolar", 1.6, false)
 	var acercar := d.tween()
 	acercar.tween_property(d.camara, "zoom", Vector2.ONE * 1.85, 9.0).set_trans(Tween.TRANS_SINE)
-	await d.decir("LALO", "Tres noches sin dormir por los proyectos… Cinco minutos. Nomás cierro los ojos cinco minutos.", "lalo")
+	await d.decir("LALO", "Tres noches sin dormir por los proyectos… Cinco minutos. Nomás cierro los ojos cinco minutos.")
 	await d.ojos(true, 2.4)
 	escuela.sonidos.musica("", 0.0, 2.0)
 	var reloj := Insertos.Reloj.new()
@@ -143,7 +143,7 @@ func intro() -> void:
 	escuela.sonidos.reproducir("susurro", -8.0)
 	await d.caminar(sombra, Vector2(3040, 672), 55.0)
 	sombra.animation = "down"
-	await d.decir("EL ARCHIVERO", "…lista de asistencia… falta uno. Siempre falta uno.", "archivero")
+	await d.decir("EL ARCHIVERO", "…lista de asistencia… falta uno. Siempre falta uno.")
 	d.destello(Color(0.8, 0.05, 0.05), 0.6, 0.55)
 	escuela.sonidos.reproducir("cine_estruendo", -6.0)
 	d.temblor(0.8)
@@ -159,7 +159,7 @@ func intro() -> void:
 	levantarse.tween_property(sentado, "global_position", inicio, 0.9).set_trans(Tween.TRANS_SINE)
 	escuela.sonidos.efecto("linterna")
 	d.luz(Vector2(0, -30), Color(0.8, 0.88, 1.0), 0.8, 0.8, sentado)
-	await d.decir("LALO", "¿Qué hora es…? ¿Por qué está todo apagado? ¿Don Chuy?", "lalo")
+	await d.decir("LALO", "¿Qué hora es…? ¿Por qué está todo apagado? ¿Don Chuy?")
 	for zona in zonas_previas:
 		escuela.zonas[zona] = zonas_previas[zona]
 	escuela.modo_luz(2)
@@ -219,7 +219,7 @@ func primer_encuentro() -> void:
 	var brillo := d.luz(archivero.global_position + Vector2(0, -90), Color(1, 0.1, 0.06), 0.0, 0.7)
 	var t := d.tween()
 	t.tween_property(brillo, "energy", 1.3, 1.0)
-	await d.decir("EL ARCHIVERO", "Matrícula sin firma… baja por abandono…", "archivero")
+	await d.decir("EL ARCHIVERO", "Matrícula sin firma… baja por abandono…")
 	await d.rotulo("EL ARCHIVERO", "No te ve. Te escucha. Camina, apaga la linterna y escóndete.", 1.8)
 	await d.camara_a(jugador.global_position + Vector2(0, -30), 1.3, 1.2)
 	await d.terminar()
@@ -246,17 +246,17 @@ func nivel_2() -> void:
 	alejar.parallel().tween_property(d.camara, "global_position", Vector2(1250, 1950), 4.0).set_trans(Tween.TRANS_SINE)
 	await d.rotulo("01:13 · EL PATIO", "Nivel 2 · Reúne las pruebas antes de que vuelva a escuchar", 2.0)
 	await d.esperar_tween(alejar)
-	await d.decir("DON CHUY", "Ya estás afuera. Mira el cielo: rojo, como si no quisiera amanecer. Aquí el ruido viaja lejos.", "chuy", true)
+	await d.decir("DON CHUY", "Ya estás afuera. Mira el cielo: rojo, como si no quisiera amanecer. Aquí el ruido viaja lejos.", true)
 	await d.camara_a(Vector2(1380, 1990), 1.0, 1.8)
-	await d.decir("DON CHUY", "Revisa la luz del andador y la toma de agua. En la banca alguien dejó una nota.", "chuy", true)
+	await d.decir("DON CHUY", "Revisa la luz del andador y la toma de agua. En la banca alguien dejó una nota.", true)
 	await d.camara_a(Vector2(880, 1712), 1.05, 2.2)
 	var marca := d.luz(Vector2(880, 1712), Color(0.95, 0.55, 0.25), 0.0, 0.6)
 	var pulso := d.tween().set_loops(3)
 	pulso.tween_property(marca, "energy", 1.1, 0.5)
 	pulso.tween_property(marca, "energy", 0.2, 0.5)
-	await d.decir("LA DE CÓMPUTO", "Ahí… bajo la tierra removida. Lo enterramos para que alguien lo encontrara.", "computo", true)
+	await d.decir("LA DE CÓMPUTO", "Ahí… bajo la tierra removida. Lo enterramos para que alguien lo encontrara.", true)
 	await d.camara_a(Vector2(1555, 1340), 1.05, 2.2)
-	await d.decir("LA PREFECTA", "Tráeme la nota y lo que enterraron. Entonces te abriré el segundo edificio.", "prefecta", true)
+	await d.decir("LA PREFECTA", "Tráeme la nota y lo que enterraron. Entonces te abriré el segundo edificio.", true)
 	var sombra := d.actor("archivero", Geo.ARCHIVERO + Vector2(-260, -40))
 	sombra.modulate.a = 0.0
 	d.luz(Vector2(0, -90), Color(1, 0.12, 0.08), 1.6, 0.8, sombra)
@@ -267,7 +267,7 @@ func nivel_2() -> void:
 	await d.caminar(sombra, Geo.ARCHIVERO + Vector2(40, -40), 70.0)
 	var desaparece := d.tween()
 	desaparece.tween_property(sombra, "modulate:a", 0.0, 0.8)
-	await d.decir("DON CHUY", "Tienes unos segundos antes de que vuelva. Agáchate y no corras.", "chuy", true)
+	await d.decir("DON CHUY", "Tienes unos segundos antes de que vuelva. Agáchate y no corras.", true)
 	await d.camara_a(jugador.global_position + Vector2(0, -30), 1.3, 1.6)
 	await d.terminar()
 	reproduciendo = false
@@ -287,7 +287,7 @@ func nivel_3() -> void:
 	var jugador: CharacterBody2D = escuela.jugador
 	await d.empezar(jugador.global_position + Vector2(0, -30), 1.3)
 	_luz_de_luna()
-	await d.decir("LA PREFECTA", "Yo firmé que todos habían salido. Mentí. Ve: el de Talleres sabrá leer esa memoria.", "prefecta")
+	await d.decir("LA PREFECTA", "Yo firmé que todos habían salido. Mentí. Ve: el de Talleres sabrá leer esa memoria.")
 	var puerta: Node2D = c.exterior.get_node_or_null("PuertaSegundo") if is_instance_valid(c.exterior) else null
 	await d.camara_a(Vector2(1500, 1180), 1.15, 1.8)
 	if puerta != null:
@@ -301,19 +301,19 @@ func nivel_3() -> void:
 		await d.esperar_tween(abre)
 	await d.rotulo("02:40 · CAFETERÍA Y SERVICIOS", "Nivel 3 · Recupera la grabación y arma el reporte de cierre", 2.0)
 	await d.camara_a(Vector2(2100, 800), 0.9, 2.6)
-	await d.decir("EL DE TALLERES", "¿Traes la USB? Yo la escondí antes de que cerraran las puertas. Tráemela a oficinas.", "talleres", true)
+	await d.decir("EL DE TALLERES", "¿Traes la USB? Yo la escondí antes de que cerraran las puertas. Tráemela a oficinas.", true)
 	await d.camara_a(Vector2(1000, 540), 0.95, 2.4)
 	var hornilla := d.luz(Vector2(1060, 430), Color(1.0, 0.45, 0.15), 0.2, 0.55)
 	var flama := d.tween().set_loops(4)
 	flama.tween_property(hornilla, "energy", 1.0, 0.25)
 	flama.tween_property(hornilla, "energy", 0.4, 0.3)
-	await d.decir("LALO", "La cafetería sigue con una hornilla encendida… después de tantos años.", "lalo", true)
+	await d.decir("LALO", "La cafetería sigue con una hornilla encendida… después de tantos años.", true)
 	await d.camara_a(Vector2(1080, 905), 1.05, 1.8)
 	for golpe in range(3):
 		escuela.sonidos.efecto("puerta", Vector2(1080, 905), -10)
 		d.temblor(0.12)
 		await d.esperar(0.55)
-	await d.decir("LALO", "Tres golpes en los baños. Alguien sigue ahí dentro.", "lalo", true)
+	await d.decir("LALO", "Tres golpes en los baños. Alguien sigue ahí dentro.", true)
 	await d.camara_a(jugador.global_position + Vector2(0, -30), 1.3, 1.8)
 	await d.terminar()
 	reproduciendo = false
@@ -333,7 +333,7 @@ func nivel_4() -> void:
 	reproduciendo = true
 	var jugador: CharacterBody2D = escuela.jugador
 	await d.empezar(jugador.global_position + Vector2(0, -30), 1.3)
-	await d.decir("LALO", "El reporte de cierre. Con esto Don Chuy puede abrir la pluma.", "lalo")
+	await d.decir("LALO", "El reporte de cierre. Con esto Don Chuy puede abrir la pluma.")
 	await d.fundido(1.0, 0.6)
 	_luz_de_luna(0.8)
 	d.camara.global_position = Vector2(1900, 2440)
@@ -372,12 +372,12 @@ func nivel_4() -> void:
 	escuela.sonidos.reproducir("cine_estruendo", -10.0)
 	d.temblor(0.4)
 	await d.caminar(sombra, Vector2(1820, 2760), 160.0)
-	await d.decir("EL ARCHIVERO", "Nadie sale con pendientes.", "archivero")
+	await d.decir("EL ARCHIVERO", "Nadie sale con pendientes.")
 	var desaparece := d.tween()
 	desaparece.tween_property(sombra, "modulate:a", 0.0, 0.5)
 	await d.camara_a(Vector2(2470, 2760), 1.1, 2.0)
-	await d.decir("DON CHUY", "Ya tienes el reporte. Él también lo sabe: ahora viene más rápido. No roces los autos.", "chuy", true)
-	await d.decir("DON CHUY", "Si traes el Sello Roto y no has perdido la cabeza, podemos sacar a los demás también. Tú decides.", "chuy", true)
+	await d.decir("DON CHUY", "Ya tienes el reporte. Él también lo sabe: ahora viene más rápido. No roces los autos.", true)
+	await d.decir("DON CHUY", "Si traes el Sello Roto y no has perdido la cabeza, podemos sacar a los demás también. Tú decides.", true)
 	await d.rotulo("DOS FINALES", "Cierre de turno: entrega el reporte · Liberación: USB + Sello Roto + cordura 50 o más", 2.4)
 	await d.fundido(1.0, 0.5)
 	d.camara.global_position = jugador.global_position + Vector2(0, -30)
@@ -400,8 +400,8 @@ func previa_decision() -> void:
 	var jugador: CharacterBody2D = escuela.jugador
 	await d.empezar(jugador.global_position + Vector2(0, -30), 1.3)
 	await d.camara_a(Vector2(2470, 2760), 1.6, 1.6)
-	await d.decir("DON CHUY", "Seis años, mijo. Seis años escribiendo «sin novedades» en esta bitácora.", "chuy")
-	await d.decir("DON CHUY", "Tu turno termina aquí. Lo que pase con los demás… eso lo decides tú.", "chuy")
+	await d.decir("DON CHUY", "Seis años, mijo. Seis años escribiendo «sin novedades» en esta bitácora.")
+	await d.decir("DON CHUY", "Tu turno termina aquí. Lo que pase con los demás… eso lo decides tú.")
 	await d.terminar(false)
 	reproduciendo = false
 
@@ -443,9 +443,9 @@ func final(liberado: bool) -> void:
 			var aparece := d.tween()
 			aparece.tween_property(eco, "modulate:a", 0.85, 1.4)
 			d.luz(Vector2(0, -35), Color(0.6, 1.0, 0.9), 0.6, 0.35, eco)
-		await d.decir("LALO", "Voy a decir sus nombres en voz alta, los que el Archivero borró. Ya nadie se queda en turno.", "lalo")
+		await d.decir("LALO", "Voy a decir sus nombres en voz alta, los que el Archivero borró. Ya nadie se queda en turno.")
 	else:
-		await d.decir("LALO", "Turno cerrado. No miro atrás.", "lalo")
+		await d.decir("LALO", "Turno cerrado. No miro atrás.")
 	# Lalo (y los Ecos) cruzan hacia la avenida mientras amanece.
 	var destino := jugador.global_position + Vector2(420, 0)
 	var cielo := d.tween().set_parallel(true)

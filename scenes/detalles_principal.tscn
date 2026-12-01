@@ -182,7 +182,7 @@ consumible = true
 [node name="Sprite8" type="Sprite2D" parent="moneda_principal_0"]
 position = Vector2(0, 0)
 texture = ExtResource("7")
-scale = Vector2(0.03827751196172249, 0.03827751196172249)
+scale = Vector2(0.22, 0.22)
 z_index = 5
 
 
@@ -207,7 +207,7 @@ consumible = true
 [node name="Sprite9" type="Sprite2D" parent="moneda_principal_1"]
 position = Vector2(0, 0)
 texture = ExtResource("7")
-scale = Vector2(0.03827751196172249, 0.03827751196172249)
+scale = Vector2(0.22, 0.22)
 z_index = 5
 
 
@@ -232,7 +232,7 @@ consumible = true
 [node name="Sprite10" type="Sprite2D" parent="moneda_principal_2"]
 position = Vector2(0, 0)
 texture = ExtResource("7")
-scale = Vector2(0.03827751196172249, 0.03827751196172249)
+scale = Vector2(0.22, 0.22)
 z_index = 5
 
 

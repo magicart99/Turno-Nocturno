@@ -12,13 +12,10 @@ func _ready() -> void:
 		mueble.add_child(sprite)
 		var forma := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(sprite.texture.get_width() * 1.4, 20)
+		rect.size = Vector2(sprite.texture.get_width() * 1.2, 14)
 		forma.shape = rect
 		forma.position.y = -10
 		mueble.add_child(forma)
-		var contacto := preload("res://src/world/contacto_productos.gd").new()
-		contacto.position.y = 25
-		mueble.add_child(contacto)
 		add_child(mueble)
 	queue_redraw()
 

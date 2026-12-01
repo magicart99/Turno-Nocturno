@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t7y6hevjvmfh"
-path="res://.godot/imported/sabritas.png-b0f041758a928a80fcf814edb2744b79.ctex"
+uid="uid://kbmj0d2nfgbf"
+path="res://.godot/imported/papas_adobadas.png-f1bae114b1c297a35ebfbff7b3e577b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cafeteria/pixel/sabritas.png"
-dest_files=["res://.godot/imported/sabritas.png-b0f041758a928a80fcf814edb2744b79.ctex"]
+source_file="res://assets/sprites/cafeteria/pixel/papas_adobadas.png"
+dest_files=["res://.godot/imported/papas_adobadas.png-f1bae114b1c297a35ebfbff7b3e577b6.ctex"]
 
 [params]
 

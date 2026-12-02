@@ -1,0 +1,64 @@
+OK Escucha 2D activada: puertas y enemigo audibles
+OK Música ambiental en su nivel de mezcla (-36 dB; la tensión sube con el peligro)
+OK Atlas importado: crouch_down
+OK Atlas importado: crouch_right
+OK Atlas importado: crouch_up
+OK Atlas importado: crawl
+OK Atlas importado: dig
+OK Atlas importado: torch_down
+OK Atlas importado: torch_right
+OK Atlas importado: torch_up
+OK Atlas importado: torch_left
+OK Atlas importado: crawl_down
+OK Atlas importado: crawl_up
+OK Atlas importado: dig_down
+OK Atlas importado: dig_up
+OK Zona muerta radial impide deriva · mando 0
+OK B / Círculo agacha · mando 0
+OK Agachado avanza lento sin ruido · mando 0
+OK Animación agachado avanza · mando 0
+OK Soltar stick detiene cuerpo y animación · mando 0
+OK B / Círculo vuelve de pie · mando 0
+OK Zona muerta radial impide deriva · mando 3
+OK B / Círculo agacha · mando 3
+OK Agachado avanza lento sin ruido · mando 3
+OK Animación agachado avanza · mando 3
+OK Soltar stick detiene cuerpo y animación · mando 3
+OK B / Círculo vuelve de pie · mando 3
+OK LT / L2 abre plano grande y pausa
+OK V cierra plano
+OK C agacha con teclado
+OK Linterna sostenida orientada al apuntar: right
+OK Haz en la mano, no en los pies: right
+OK Linterna sostenida orientada al apuntar: down
+OK Haz en la mano, no en los pies: down
+OK Linterna sostenida orientada al apuntar: left
+OK Haz en la mano, no en los pies: left
+OK Linterna sostenida orientada al apuntar: up
+OK Haz en la mano, no en los pies: up
+OK Apagar guarda la linterna y recupera la postura normal
+OK Cada aula conserva al menos un escritorio para ocultarse
+OK Entrada visible antes de estar protegido: Escritorio: ocultarse
+OK Ocultación terminada sin meter colisión en mueble
+OK Salida animada recupera control
+OK Entrada visible antes de estar protegido: Casillero: ocultarse
+OK Ocultación terminada sin meter colisión en mueble
+OK Salida animada recupera control
+OK Abrir tablero no repara automáticamente
+OK Cancelar con mando no repara
+OK Resolver cables repara solo el aula seleccionada
+OK Primera entrada al patio inicia margen de 60 s
+OK Ni ruido ni reloj principal adelantan al Archivero
+OK Pausa congela la cuenta regresiva
+OK Andador reparado no enciende servicios
+OK Excavar tarda: no entrega el archivo al pulsar
+OK No guarda una acción de excavación incompleta
+OK Excavación se pausa sin entregar el objeto
+OK Excavación completa deja la USB visible sin entregarla sola
+OK Recoger la USB la entrega una sola vez
+OK Cargar conserva segundos restantes, no regala otro minuto
+OK Fin de cuenta regresiva despierta al Archivero
+OK Archivero cercano no investiga pasos agachados
+OK Estado v3 puede guardarse sin modificar ranura personal
+OK Guardado v3 pasa validación
+RESULTADO: 0 fallos

@@ -1,0 +1,67 @@
+OK: Objetivo seleccionable desde un punto accesible: Llave maestra
+OK: Objetivo seleccionable desde un punto accesible: Expediente de Lalo
+OK: Objetivo seleccionable desde un punto accesible: Salida
+OK: Objetivo seleccionable desde un punto accesible: Luz: Rectoria_Archivo
+OK: Objetivo seleccionable desde un punto accesible: Grapadora
+OK: Menú inicial detiene la partida
+OK: Cuatro cuadros originales: Jugador / down
+OK: Cuatro cuadros originales: Jugador / left
+OK: Cuatro cuadros originales: Jugador / right
+OK: Cuatro cuadros originales: Jugador / up
+OK: Animación activa en dirección: Jugador / down
+OK: Animación activa en dirección: Jugador / left
+OK: Animación activa en dirección: Jugador / right
+OK: Animación activa en dirección: Jugador / up
+OK: Cuatro cuadros originales: Archivero / down
+OK: Cuatro cuadros originales: Archivero / left
+OK: Cuatro cuadros originales: Archivero / right
+OK: Cuatro cuadros originales: Archivero / up
+OK: Animación activa en dirección: Archivero / down
+OK: Animación activa en dirección: Archivero / left
+OK: Animación activa en dirección: Archivero / right
+OK: Animación activa en dirección: Archivero / up
+OK: Acción extensible con mando: izquierda
+OK: Acción extensible con mando: derecha
+OK: Acción extensible con mando: arriba
+OK: Acción extensible con mando: abajo
+OK: Acción extensible con mando: interactuar
+OK: Acción extensible con mando: linterna
+OK: Acción extensible con mando: correr
+OK: Acción extensible con mando: pausa
+OK: Acción extensible con mando: distraer
+OK: Introducción termina y crea guardado inicial
+OK: Pausa congela el tiempo de juego
+OK: Puerta de Entrada existe
+OK: Puerta abre y libera colisión
+OK: Puerta cierra y restaura colisión
+OK: Expediente requiere llave
+OK: Expediente requiere luz de Rectoría
+OK: Objetivo se recoge con llave y luz
+OK: Ruta desde el pasillo hasta la Entrada
+OK: Navegación entre habitaciones: (2880.0, 1120.0)
+OK: Navegación entre habitaciones: (3264.0, 1120.0)
+OK: Navegación entre habitaciones: (192.0, 224.0)
+OK: Navegación entre habitaciones: (3648.0, 1120.0)
+OK: Ruido fuerte despierta al Archivero e inicia investigación
+OK: Archivero avanza realmente siguiendo una ruta
+OK: Archivero abre y cruza una puerta sin atravesar paredes
+OK: Ignora sonidos fuera de su alcance
+OK: Pierde el rastro cuando deja de recibir sonido
+OK: Escondite mantiene referencia para salir/cargar
+OK: Salir del escondite
+OK: Distracción consume el objeto una sola vez
+OK: Escritura comprobada de partida
+OK: Reemplazo de ranura y creación de respaldo
+OK: Recuperación desde respaldo si JSON está corrupto
+OK: Datos inválidos no reemplazan el respaldo
+OK: Carga conserva inventario sin duplicados
+OK: Objetos recogidos no reaparecen
+OK: Carga conserva posición, cordura y linterna
+OK: Carga conserva puerta y mueble desplazado
+OK: Carga conserva iluminación y amenaza
+OK: Salida insegura avisa antes de perder avance
+OK: Ocultación impide captura por proximidad
+OK: Contacto con Archivero activa captura
+OK: Captura termina en menú Reintentar
+OK: Expediente solo no salta la campaña; falta la bitácora
+RESULTADO: 0 fallos

@@ -8,4 +8,8 @@
 | `v11/` y raíz | Ambientes por zona, latido, linterna, relé, chispa, alarma, grito y demás efectos | Síntesis original del equipo (`tools/generadores/`) | Propietaria del equipo |
 | `sintetizados/` | Sonidos de cinemáticas, música de intro y final (v18) | Síntesis original del equipo (`tools/generadores/crear_audio_cinematicas.py`) | Propietaria del equipo |
 | `personalizados/` | Espacio para audio grabado o compuesto por el equipo | — | Registrar aquí cada archivo agregado |
-| `../cinematicas/` | Música del menú (`musica_menu.wav`) y videos `fondo_menu.ogv`, `muerte_archivero.ogv` | **Por confirmar:** registrar autor y licencia antes de la entrega | — |
+| `../cinematicas/musica_menu.wav` | Música del menú y de los créditos (bucle de 24 s) | Síntesis original del equipo (`tools/generadores/crear_audio_cinematicas.py`, función `menu_bucle`) | Propietaria del equipo |
+| `../cinematicas/fondo_menu.ogv`, `muerte_archivero.ogv` | Animaciones del menú y de la captura de Lalo | Animación propia del equipo con los sprites del juego (Archivero, Lalo, expedientes); exportadas en MP4 y convertidas a Ogg Theora con FFmpeg | Propietaria del equipo |
+
+
+Edición de audio: el equipo usó Audacity para recortar, ajustar y crear algunos efectos. Editar un recurso CC0 no cambia su licencia.

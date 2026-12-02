@@ -1,7 +1,7 @@
 """Genera los sonidos de respaldo de las cinemáticas y los créditos (síntesis original del equipo).
 
 Uso: python tools/generadores/crear_audio_cinematicas.py
-Salida: assets/audio/sintetizados/*.wav (mono, 22 050 Hz, 16 bits).
+Salida: assets/audio/sintetizados/*.wav y assets/cinematicas/musica_menu.wav (mono, 22 050 Hz, 16 bits).
 Cualquier archivo con el mismo nombre en assets/audio/personalizados/ lo sustituye en el juego.
 """
 import os
@@ -168,6 +168,49 @@ def tema(seg=40.0, base=55.0, oscuro=True):
     return x * env(len(tt), 3.0, 4.0)
 
 
+def menu_bucle(seg=24.0, base=55.0):
+    """Música del menú en bucle sin cortes: todas las frecuencias completan ciclos enteros en `seg`."""
+    tt = t(seg)
+    def f_ent(f):
+        return round(f * seg) / seg
+    b = f_ent(base)
+    dron = np.sin(2 * np.pi * b * tt) + 0.5 * np.sin(2 * np.pi * f_ent(b * 1.5) * tt) + 0.25 * np.sin(2 * np.pi * f_ent(b * 2.003) * tt)
+    dron *= 0.65 + 0.35 * np.sin(2 * np.pi * (1.0 / seg) * tt)
+    viento = pasa_bajos(ruido(seg), 0.012)
+    # Fundido cruzado del ruido consigo mismo para que el final empate con el inicio.
+    m = int(SR * 2.0)
+    viento[:m] = viento[:m] * np.linspace(0, 1, m) + viento[-m:] * np.linspace(1, 0, m)
+    viento = viento[:len(tt)]
+    x = dron * 0.5 + viento * 1.1
+    # Pulso de reloj lejano cada segundo.
+    for k in range(int(seg)):
+        i = int(SR * k)
+        n = int(SR * 0.06)
+        x[i:i + n] += pasa_bajos(ruido(0.06), 0.5) * np.exp(-np.linspace(0, 9, n)) * 0.25
+    escala = [1, 1.189, 1.335, 1.498, 1.782]
+    secuencia = [0, 3, 1, 4, 2, 0, 3, 1]
+    for k, grado in enumerate(secuencia):
+        inicio = int(SR * (k * 3.0 + 0.4))
+        n = int(SR * 2.4)
+        tt2 = np.arange(n) / SR
+        f = b * 4 * escala[grado]
+        nota = (np.sin(2 * np.pi * f * tt2) + 0.3 * np.sin(2 * np.pi * f * 2 * tt2)) * np.exp(-tt2 * 1.6) * 0.32
+        fin = min(len(x), inicio + n)
+        x[inicio:fin] += nota[:fin - inicio]
+    return x
+
+
+def guardar_en(ruta, x, ganancia=0.8, sr=SR):
+    x = np.asarray(x, dtype=float)
+    pico = np.max(np.abs(x)) or 1.0
+    datos = (x / pico * ganancia * 32767).astype(np.int16)
+    with wave.open(ruta, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(datos.tobytes())
+    print("ok", os.path.basename(ruta))
+
 
 if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
@@ -186,3 +229,5 @@ if __name__ == "__main__":
     guardar("final_amanecer", amanecer(), 0.5)
     guardar("musica_intro", tema(40.0, 55.0, True), 0.55)
     guardar("musica_final", tema(40.0, 65.4, False), 0.5)
+    cinematicas = os.path.join(SALIDA, "..", "..", "cinematicas")
+    guardar_en(os.path.join(cinematicas, "musica_menu.wav"), menu_bucle(), 0.55)

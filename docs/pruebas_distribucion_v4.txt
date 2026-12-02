@@ -1,0 +1,11 @@
+OK Objetivo N2 conectado: revision_luz
+OK Objetivo N2 conectado: revision_agua
+OK Objetivo N2 conectado: memoria_banca
+OK Objetivo N2 conectado: archivo_enterrado
+OK Objetivo N2 conectado: prefecta
+OK Recorrido N2 sin rodeos: 2248 px · 20.1 s caminando
+FALLO Altura del campus reducida de 7200 a 4200
+OK Partida antigua del patio migra a la entrada nueva
+FALLO Partida antigua de caseta migra sin perder misiones
+OK Partida antigua de comedor migra a un pasillo libre de muebles
+RESULTADO: 2 fallos

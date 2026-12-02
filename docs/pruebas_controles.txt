@@ -1,0 +1,30 @@
+OK A/Cruz inicia desde menú sin usar ratón
+OK Teclado mueve a Lalo
+OK F alterna la linterna
+OK Esc pausa
+OK Esc reanuda
+OK Stick izquierdo mueve · ID 0
+OK Stick derecho apunta arriba · ID 0
+OK X/Cuadrado alterna luz · ID 0
+OK RB/R1 lanza objeto · ID 0
+OK LB/L1 activa carrera · ID 0
+OK Start/Options abre pausa · ID 0
+OK A/Cruz reanuda desde botón · ID 0
+OK Back/Share abre mapa · ID 0
+OK B/Círculo cierra mapa · ID 0
+OK A/Cruz interactúa con radio · ID 0
+OK Stick izquierdo mueve · ID 3
+OK Stick derecho apunta arriba · ID 3
+OK X/Cuadrado alterna luz · ID 3
+OK RB/R1 lanza objeto · ID 3
+OK LB/L1 activa carrera · ID 3
+OK Start/Options abre pausa · ID 3
+OK A/Cruz reanuda desde botón · ID 3
+OK Back/Share abre mapa · ID 3
+OK B/Círculo cierra mapa · ID 3
+OK A/Cruz interactúa con radio · ID 3
+OK Desconexión libera dispositivo activo
+OK Sello del mapa original sirve para final alternativo
+OK Sello y cordura habilitan final alternativo
+OK Don Chuy acepta liberar a los Ecos
+RESULTADO: 0 fallos

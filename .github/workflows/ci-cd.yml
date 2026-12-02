@@ -1,0 +1,97 @@
+# Script 1/4 · Pipeline CI/CD de Turno Nocturno (GitHub Actions).
+#
+#   push / pull_request a main o develop  →  entorno + pruebas  (CI)
+#   etiqueta v*  (v1.0.0-beta, v1.0.0)     →  entorno + pruebas + exportación + Release + Pages (CD)
+#
+# Canales: etiquetas con guion (v1.0.0-beta.1) se publican como «pre-release» (canal Beta);
+# etiquetas sin guion (v1.0.0) como versión estable.
+name: CI/CD Turno Nocturno
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # crear el Release y subir los ZIP
+  pages: write      # publicar la versión Web
+  id-token: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_DIR: /home/runner/.godot-ci
+
+jobs:
+  pruebas:
+    name: Entorno y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Caché de Godot y plantillas
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.GODOT_DIR }}
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Preparar entorno (script 2/4)
+        run: bash devops/entorno/preparar_entorno.sh
+      - name: Ejecutar pruebas (script 3/4)
+        run: GODOT=$GODOT_DIR/godot bash devops/pruebas/ejecutar_pruebas.sh
+      - name: Reporte de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pruebas
+          path: build/reportes/
+
+  liberar:
+    name: Exportar y publicar
+    needs: pruebas
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.GODOT_DIR }}
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Preparar entorno
+        run: bash devops/entorno/preparar_entorno.sh
+      - name: Empaquetar Archivo Master, Linux y Web (script 4/4)
+        run: GODOT=$GODOT_DIR/godot VERSION=${{ github.ref_name }} bash devops/despliegue/empaquetar_y_publicar.sh
+      - name: Artefactos de la versión (preproducción)
+        uses: actions/upload-artifact@v4
+        with:
+          name: turno-nocturno-${{ github.ref_name }}
+          path: build/publicar/
+      - name: Publicar en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Turno Nocturno ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: build/publicar/*
+      - name: Preparar sitio Web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  pages:
+    name: Desplegar versión Web
+    needs: liberar
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

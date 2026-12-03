@@ -1,0 +1,19 @@
+TURNO NOCTURNO · El último cuatrimestre
+=======================================
+Juego de terror y sigilo para un jugador. Equipo de Software 10, UT Santa Catarina (campus Montemorelos).
+
+INSTALACIÓN
+1. Descomprime el ZIP en cualquier carpeta (por ejemplo, Escritorio\TurnoNocturno).
+2. Windows: doble clic en TurnoNocturno.exe. Si aparece SmartScreen, elige «Más información» → «Ejecutar de todas formas».
+   Linux: da permiso de ejecución (chmod +x TurnoNocturno.x86_64) y ábrelo.
+3. No requiere instalar Godot ni otras librerías.
+
+REQUISITOS MÍNIMOS: Windows 10 de 64 bits, CPU de 2 núcleos, 4 GB de RAM, gráficos compatibles con OpenGL 3.3, 400 MB libres.
+RECOMENDADOS: Windows 10/11, CPU de 4 núcleos, 8 GB de RAM, GPU dedicada o integrada reciente. Audífonos.
+
+CONTROLES: WASD mover · Shift correr · Ratón apuntar · E interactuar · F linterna · C agacharse · Q distraer
+I mochila · Tab/V/M plano · Esc pausa · F5 guardar en lugar seguro · F3 monitor de rendimiento.
+Mando: stick izquierdo mover, stick derecho apuntar, A interactuar, X linterna, B agacharse, LB correr, RB distraer, Y mochila, Start pausa.
+
+Partidas, opciones y registros se guardan en %APPDATA%\Godot\app_userdata\Turno Nocturno - El ultimo cuatrimestre\
+(registros de rendimiento y errores en la subcarpeta logs\).
